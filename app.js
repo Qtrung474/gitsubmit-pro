@@ -1945,7 +1945,7 @@ Thumbs.db
           <span class="history-item-title">${item.repoName || item.assignment}</span>
           <div class="history-item-meta">
             <span>📅 ${item.date}</span>
-            <span>🔗 <a href="${openHref}" target="_blank" rel="noopener" style="color: ${isSheetItem ? '#34d399' : 'var(--accent-cyan)'}; text-decoration: none;">${isSheetItem ? 'Mở Google Sheet' : item.repoName}</a></span>
+            <span>🔗 <a href="${openHref}" target="_blank" rel="noopener" style="color: ${isSheetItem ? '#059669' : '#0284c7'}; font-weight: 600; text-decoration: none;">${isSheetItem ? 'Mở Google Sheet' : item.repoName}</a></span>
           </div>
         </div>
         <div class="history-item-actions">
