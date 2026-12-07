@@ -464,6 +464,8 @@ body {
 
 input[type="text"],
 input[type="password"],
+input[type="url"],
+select,
 textarea {
   width: 100%;
   background: var(--bg-input);
@@ -477,8 +479,15 @@ textarea {
   outline: none;
 }
 
+select option {
+  background: #0d1424;
+  color: var(--text-main);
+}
+
 input[type="text"]:focus,
 input[type="password"]:focus,
+input[type="url"]:focus,
+select:focus,
 textarea:focus {
   border-color: var(--border-input-focus);
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
@@ -1954,4 +1963,393 @@ textarea::placeholder {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.25);
+}
+
+/* ==========================================================================
+   Google Sheets Integration Styles
+   ========================================================================== */
+.btn-gsheet-header {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.08);
+}
+.btn-gsheet-header:hover {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.55);
+}
+.gsheet-icon-svg {
+  color: #34d399;
+}
+.gsheet-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: var(--transition);
+}
+.gsheet-status-dot.connected {
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
+.checkbox-container input:checked ~ .checkmark-gsheet {
+  background: #10b981;
+  border-color: #34d399;
+}
+
+.btn-inline-link {
+  background: none;
+  border: none;
+  color: #34d399;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+.btn-inline-link:hover {
+  color: #6ee7b7;
+}
+
+/* Google Sheet Result Box */
+.gsheet-result-box {
+  background: rgba(8, 22, 20, 0.72);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gsheet-box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.gsheet-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gsheet-logo-badge {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: var(--radius-sm);
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #34d399;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gsheet-logo-badge svg {
+  width: 18px;
+  height: 18px;
+}
+
+.gsheet-title-row h4 {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.gsheet-subtext {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  display: block;
+}
+
+.gsheet-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+.gsheet-badge-idle {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+}
+.gsheet-badge-loading {
+  background: rgba(6, 182, 212, 0.2);
+  color: var(--accent-cyan-light);
+}
+.gsheet-badge-done {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+
+.gsheet-config-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 560px) {
+  .gsheet-config-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gsheet-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gsheet-field label {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.gsheet-field input,
+.gsheet-field select {
+  padding: 7px 10px;
+  font-size: 0.82rem;
+  border-radius: var(--radius-sm);
+}
+
+/* Mini Table Preview (mimics Google Sheet look) */
+.gsheet-mini-preview-wrap {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(11, 18, 33, 0.9);
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.gsheet-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+.gsheet-mini-table th,
+.gsheet-mini-table td {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 5px 10px;
+  text-align: center;
+  vertical-align: middle;
+}
+.gsheet-mini-table thead th {
+  background: rgba(16, 185, 129, 0.12);
+  color: #e2e8f0;
+  font-weight: 600;
+}
+.gsheet-mini-table tbody td {
+  color: var(--text-secondary);
+}
+.gsheet-mini-table tbody td a {
+  color: #60a5fa;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+/* Created Sheet Link Box */
+.gsheet-created-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: var(--radius-sm);
+}
+
+.gsheet-link-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-input);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+}
+.gsheet-link-display svg {
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  color: #34d399;
+}
+.gsheet-link-display input {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: #34d399;
+}
+
+.btn-gsheet-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  background: #059669;
+  border: 1px solid #34d399;
+  color: #ffffff;
+  transition: var(--transition);
+}
+.btn-gsheet-copy:hover {
+  background: #047857;
+}
+.btn-gsheet-copy svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Google Sheet Action Buttons */
+.gsheet-actions-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-gsheet-primary {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25);
+  transition: var(--transition);
+}
+.btn-gsheet-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+}
+.btn-gsheet-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btn-gsheet-primary svg {
+  width: 16px;
+  height: 16px;
+}
+
+.gsheet-fallback-actions {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 8px;
+}
+.btn-gsheet-sub {
+  padding: 7px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-secondary);
+}
+.btn-gsheet-sub:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* Google Sheets Modal Extras */
+.modal-container-wide {
+  max-width: 660px;
+}
+.modal-body-scroll {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.modal-icon-gsheet {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+.gsheet-guide-box {
+  border-color: rgba(16, 185, 129, 0.22);
+}
+.guide-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.guide-header-row h4 {
+  margin-bottom: 0;
+  color: #34d399;
+}
+
+.script-code-details {
+  margin-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
+}
+.script-code-details summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-cyan-light);
+  user-select: none;
+}
+.apps-script-preview {
+  margin-top: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 0.72rem;
+}
+
+.modal-footer-split {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.flex-1 {
+  flex: 1;
+}
+.btn-danger-outline {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #f87171;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: var(--transition);
+}
+.btn-danger-outline:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ffffff;
+}
+
+.history-sheet-btn {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #34d399;
+}
+.history-sheet-btn:hover {
+  background: rgba(16, 185, 129, 0.28);
+  color: #ffffff;
 }

@@ -13,11 +13,14 @@ document.addEventListener('DOMContentLoaded', () => {
     currentMode: 'batch', // 'batch' hoặc 'single'
     selectedFiles: [], // Dùng cho Single Mode
     batchItems: [],    // Dùng cho Batch Mode: Array<{ file: File, filename: string, cleanName: string, repoName: string, status: string, repoUrl?: string }>
+    latestSubmittedLinks: [], // Lưu danh sách link vừa nộp để tạo Google Sheet
+    latestSheetUrl: '',       // Lưu link Google Sheet vừa tạo
     isProcessing: false,
     history: JSON.parse(localStorage.getItem('gitsubmit_history') || '[]')
   };
 
   const client = new GitHubClient(state.token);
+  const gsheetClient = new GoogleSheetsClient();
 
   // --- DOM Elements ---
   const tokenBanner = document.getElementById('token-banner');
@@ -27,6 +30,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnLogout = document.getElementById('btn-logout');
   const btnSettingsModal = document.getElementById('btn-settings-modal');
   const btnQuickToken = document.getElementById('btn-quick-token');
+  const btnGsheetModal = document.getElementById('btn-gsheet-modal');
+  const gsheetHeaderDot = document.getElementById('gsheet-header-dot');
 
   // Mode Switcher
   const tabBatchMode = document.getElementById('tab-batch-mode');
@@ -80,10 +85,41 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnAddMoreBatch = document.getElementById('btn-add-more-batch');
 
   // Options & Actions
+  const optAutoGsheet = document.getElementById('opt-auto-gsheet');
+  const optAutoGsheetHint = document.getElementById('opt-auto-gsheet-hint');
   const optGenerateReadme = document.getElementById('opt-generate-readme');
   const optGenerateGitignore = document.getElementById('opt-generate-gitignore');
   const btnStartProcess = document.getElementById('btn-start-process');
   const submitBtnText = document.getElementById('submit-btn-text');
+
+  // Google Sheets Result & Modal Elements
+  const gsheetResultBox = document.getElementById('gsheet-result-box');
+  const gsheetResultBadge = document.getElementById('gsheet-result-badge');
+  const gsheetStatusSubtext = document.getElementById('gsheet-status-subtext');
+  const gsheetTitleInput = document.getElementById('gsheet-title-input');
+  const gsheetPermSelect = document.getElementById('gsheet-perm-select');
+  const gsheetPreviewTbody = document.getElementById('gsheet-preview-tbody');
+  const gsheetCreatedBox = document.getElementById('gsheet-created-box');
+  const finalGsheetUrl = document.getElementById('final-gsheet-url');
+  const btnCopyGsheetLink = document.getElementById('btn-copy-gsheet-link');
+  const btnOpenGsheet = document.getElementById('btn-open-gsheet');
+  const gsheetResultError = document.getElementById('gsheet-result-error');
+  const btnCreateGsheet = document.getElementById('btn-create-gsheet');
+  const btnCreateGsheetText = document.getElementById('btn-create-gsheet-text');
+  const btnCopyTableOpenSheet = document.getElementById('btn-copy-table-open-sheet');
+  const btnDownloadExcel = document.getElementById('btn-download-excel');
+
+  const gsheetModal = document.getElementById('gsheet-modal');
+  const btnCloseGsheetModal = document.getElementById('btn-close-gsheet-modal');
+  const inputGsheetUrl = document.getElementById('input-gsheet-url');
+  const selectGsheetPermission = document.getElementById('select-gsheet-permission');
+  const selectGsheetTitleFormat = document.getElementById('select-gsheet-title-format');
+  const btnCopyAppsScript = document.getElementById('btn-copy-apps-script');
+  const appsScriptCodePreview = document.getElementById('apps-script-code-preview');
+  const gsheetTestFeedback = document.getElementById('gsheet-test-feedback');
+  const btnDisconnectGsheet = document.getElementById('btn-disconnect-gsheet');
+  const btnTestSaveGsheet = document.getElementById('btn-test-save-gsheet');
+  const gsheetSaveBtnText = document.getElementById('gsheet-save-btn-text');
 
   // Progress Elements
   const progressContainer = document.getElementById('progress-container');
@@ -286,6 +322,11 @@ git push -u origin main`;
     setMode('batch'); // Default to batch mode as requested
     updateRepoNameSuggestion();
     renderHistory();
+    updateGsheetConnectionUI();
+
+    if (appsScriptCodePreview) {
+      appsScriptCodePreview.textContent = gsheetClient.getAppsScriptTemplate();
+    }
 
     if (state.token) {
       authenticateWithToken(state.token, false);
@@ -366,10 +407,336 @@ git push -u origin main`;
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !tokenModal.classList.contains('hidden')) {
-      closeTokenModal();
+    if (e.key === 'Escape') {
+      if (!tokenModal.classList.contains('hidden')) closeTokenModal();
+      if (gsheetModal && !gsheetModal.classList.contains('hidden')) closeGsheetModal();
     }
   });
+
+  // --- Google Sheets Modal & Integration ---
+  function updateGsheetConnectionUI() {
+    const connected = gsheetClient.isConfigured();
+
+    if (gsheetHeaderDot) {
+      gsheetHeaderDot.classList.toggle('connected', connected);
+    }
+
+    if (gsheetPermSelect) {
+      gsheetPermSelect.value = gsheetClient.permission || 'VIEW';
+    }
+
+    if (optAutoGsheet) {
+      const savedAuto = localStorage.getItem('gitsubmit_gsheet_auto');
+      if (savedAuto === null) {
+        optAutoGsheet.checked = connected;
+      } else {
+        optAutoGsheet.checked = savedAuto === 'true';
+      }
+    }
+
+    if (optAutoGsheetHint) {
+      if (connected) {
+        const permLabel = gsheetClient.permission === 'EDIT' ? 'ai có link đều sửa' : 'ai có link đều xem';
+        optAutoGsheetHint.innerHTML = `✅ Đã kết nối Google Sheets — tự tạo bảng <code>Bài | Link GitHub</code> & bật chia sẻ (${permLabel}). <button type="button" id="btn-inline-gsheet-setup" class="btn-inline-link">Cấu hình</button>`;
+      } else {
+        optAutoGsheetHint.innerHTML = `Tự tạo file Google Sheet (cột Bài | Link GitHub), kẻ bảng căn giữa & mở quyền chia sẻ cho nhóm trưởng. <button type="button" id="btn-inline-gsheet-setup" class="btn-inline-link">Cài đặt ngay (60 giây)</button>`;
+      }
+      const inlineBtn = document.getElementById('btn-inline-gsheet-setup');
+      if (inlineBtn) {
+        inlineBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openGsheetModal();
+        });
+      }
+    }
+
+    if (btnCreateGsheetText && !state.latestSheetUrl) {
+      btnCreateGsheetText.textContent = connected
+        ? 'Tự Động Tạo Google Sheet'
+        : 'Cài Đặt & Tạo Google Sheet Tự Động';
+    }
+  }
+
+  function openGsheetModal() {
+    if (!gsheetModal) return;
+    inputGsheetUrl.value = gsheetClient.webhookUrl || '';
+    selectGsheetPermission.value = gsheetClient.permission || 'VIEW';
+    selectGsheetTitleFormat.value = gsheetClient.titleFormat || 'session';
+    gsheetTestFeedback.classList.add('hidden');
+    btnDisconnectGsheet.classList.toggle('hidden', !gsheetClient.isConfigured());
+    gsheetModal.classList.remove('hidden');
+    inputGsheetUrl.focus();
+  }
+
+  function closeGsheetModal() {
+    if (!gsheetModal) return;
+    gsheetModal.classList.add('hidden');
+  }
+
+  if (btnGsheetModal) btnGsheetModal.addEventListener('click', openGsheetModal);
+  if (btnCloseGsheetModal) btnCloseGsheetModal.addEventListener('click', closeGsheetModal);
+  if (gsheetModal) {
+    gsheetModal.addEventListener('click', (e) => {
+      if (e.target === gsheetModal) closeGsheetModal();
+    });
+  }
+
+  if (optAutoGsheet) {
+    optAutoGsheet.addEventListener('change', () => {
+      localStorage.setItem('gitsubmit_gsheet_auto', String(optAutoGsheet.checked));
+      if (optAutoGsheet.checked && !gsheetClient.isConfigured()) {
+        showToast('Hãy dán URL Google Apps Script (chỉ mất 60 giây) để bật tự động tạo Google Sheet!', 'info');
+        openGsheetModal();
+      }
+    });
+  }
+
+  if (btnCopyAppsScript) {
+    btnCopyAppsScript.addEventListener('click', () => {
+      navigator.clipboard.writeText(gsheetClient.getAppsScriptTemplate()).then(() => {
+        showToast('Đã sao chép code Apps Script! Hãy dán vào script.google.com và Triển khai.', 'success');
+      });
+    });
+  }
+
+  if (btnDisconnectGsheet) {
+    btnDisconnectGsheet.addEventListener('click', () => {
+      gsheetClient.disconnect();
+      localStorage.setItem('gitsubmit_gsheet_auto', 'false');
+      inputGsheetUrl.value = '';
+      btnDisconnectGsheet.classList.add('hidden');
+      gsheetTestFeedback.className = 'token-feedback success';
+      gsheetTestFeedback.textContent = 'Đã ngắt kết nối Google Sheets.';
+      gsheetTestFeedback.classList.remove('hidden');
+      updateGsheetConnectionUI();
+      showToast('Đã ngắt kết nối Google Sheets', 'info');
+    });
+  }
+
+  if (btnTestSaveGsheet) {
+    btnTestSaveGsheet.addEventListener('click', async () => {
+      const urlVal = inputGsheetUrl.value.trim();
+      const permVal = selectGsheetPermission.value;
+      const fmtVal = selectGsheetTitleFormat.value;
+
+      if (!urlVal) {
+        gsheetTestFeedback.className = 'token-feedback error';
+        gsheetTestFeedback.textContent = 'Vui lòng dán URL Web App của Google Apps Script (kết thúc bằng /exec).';
+        gsheetTestFeedback.classList.remove('hidden');
+        return;
+      }
+
+      gsheetSaveBtnText.textContent = 'Đang kiểm tra kết nối Apps Script...';
+      btnTestSaveGsheet.disabled = true;
+
+      try {
+        await gsheetClient.verifyWebhook(urlVal);
+        gsheetClient.setConfig({
+          webhookUrl: urlVal,
+          permission: permVal,
+          titleFormat: fmtVal
+        });
+        localStorage.setItem('gitsubmit_gsheet_auto', 'true');
+        updateGsheetConnectionUI();
+
+        gsheetTestFeedback.className = 'token-feedback success';
+        gsheetTestFeedback.textContent = 'Kết nối thành công! Từ giờ ứng dụng có thể tự động tạo Google Sheet & mở quyền chia sẻ cho bạn.';
+        gsheetTestFeedback.classList.remove('hidden');
+        btnDisconnectGsheet.classList.remove('hidden');
+        showToast('Đã kết nối Google Sheets thành công!', 'success');
+
+        setTimeout(() => {
+          closeGsheetModal();
+        }, 1100);
+      } catch (err) {
+        gsheetTestFeedback.className = 'token-feedback error';
+        gsheetTestFeedback.textContent = `Lỗi: ${err.message}`;
+        gsheetTestFeedback.classList.remove('hidden');
+      } finally {
+        gsheetSaveBtnText.textContent = 'Kiểm Tra & Lưu Kết Nối';
+        btnTestSaveGsheet.disabled = false;
+      }
+    });
+  }
+
+  function populateGsheetResultPanel(links) {
+    if (!gsheetResultBox) return;
+    const sorted = gsheetClient.sortLinksNaturally(links || []);
+    state.latestSubmittedLinks = sorted;
+    state.latestSheetUrl = '';
+
+    if (sorted.length === 0) {
+      gsheetResultBox.classList.add('hidden');
+      return;
+    }
+    gsheetResultBox.classList.remove('hidden');
+
+    const subject = inputSubjectName.value.trim() || '';
+    const session = inputSessionNumber ? inputSessionNumber.value.trim() : 'Session 1';
+    const studentName = inputStudentName.value.trim();
+
+    gsheetTitleInput.value = gsheetClient.buildSheetTitle({ session, subject, studentName });
+    gsheetPermSelect.value = gsheetClient.permission || 'VIEW';
+
+    // Render mini preview table (Bài | Link GitHub)
+    const rows = gsheetClient.buildRows(sorted);
+    gsheetPreviewTbody.innerHTML = '';
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      const webHref = r.url.replace(/\.git$/i, '');
+      tr.innerHTML = `
+        <td>${r.bai}</td>
+        <td><a href="${webHref}" target="_blank" rel="noopener">${r.url}</a></td>
+      `;
+      gsheetPreviewTbody.appendChild(tr);
+    });
+
+    gsheetCreatedBox.classList.add('hidden');
+    gsheetResultError.classList.add('hidden');
+    gsheetResultBadge.className = 'gsheet-badge gsheet-badge-idle';
+    gsheetResultBadge.textContent = gsheetClient.isConfigured() ? 'Sẵn sàng tự tạo' : 'Chưa kết nối tự động';
+    gsheetStatusSubtext.textContent = `Bảng gồm ${rows.length} bài (Bài | Link GitHub), căn giữa, kẻ khung đen`;
+    btnCreateGsheetText.textContent = gsheetClient.isConfigured()
+      ? 'Tự Động Tạo Google Sheet'
+      : 'Cài Đặt & Tạo Google Sheet Tự Động';
+  }
+
+  function appendSheetLinkToSubmissionMessage(sheetUrl, sheetTitle) {
+    if (!submissionMessagePreview || !sheetUrl) return;
+    let msg = submissionMessagePreview.value || '';
+    const marker = '\n📊 Link Google Sheet tổng hợp';
+    const existingIdx = msg.indexOf(marker);
+    if (existingIdx !== -1) {
+      msg = msg.slice(0, existingIdx);
+    }
+    const permNote = (gsheetPermSelect && gsheetPermSelect.value === 'EDIT')
+      ? 'đã mở quyền chỉnh sửa'
+      : 'đã mở quyền xem công khai';
+    submissionMessagePreview.value = `${msg.trimEnd()}\n\n📊 Link Google Sheet tổng hợp (${sheetTitle} - ${permNote}):\n${sheetUrl}`;
+  }
+
+  async function triggerCreateGoogleSheet({ isAuto = false } = {}) {
+    if (!state.latestSubmittedLinks || state.latestSubmittedLinks.length === 0) {
+      showToast('Chưa có link bài tập nào để tạo Google Sheet!', 'error');
+      return null;
+    }
+
+    if (!gsheetClient.isConfigured()) {
+      if (!isAuto) {
+        showToast('Hãy cài đặt kết nối Google Sheets (60 giây 1 lần), hoặc bấm "Copy Bảng & Mở Sheet Mới" để dùng ngay!', 'info');
+        openGsheetModal();
+      }
+      return null;
+    }
+
+    const title = (gsheetTitleInput ? gsheetTitleInput.value.trim() : '') ||
+      gsheetClient.buildSheetTitle({
+        session: inputSessionNumber ? inputSessionNumber.value.trim() : 'Session 1',
+        subject: inputSubjectName.value.trim(),
+        studentName: inputStudentName.value.trim()
+      });
+    const permission = gsheetPermSelect ? gsheetPermSelect.value : gsheetClient.permission;
+
+    btnCreateGsheet.disabled = true;
+    btnCreateGsheetText.textContent = 'Đang tạo Google Sheet & mở quyền chia sẻ...';
+    gsheetResultBadge.className = 'gsheet-badge gsheet-badge-loading';
+    gsheetResultBadge.textContent = '⏳ Đang tạo...';
+    gsheetResultError.classList.add('hidden');
+
+    try {
+      const result = await gsheetClient.createSheet({
+        title,
+        links: state.latestSubmittedLinks,
+        permission
+      });
+
+      state.latestSheetUrl = result.url;
+      finalGsheetUrl.value = result.url;
+      btnOpenGsheet.href = result.url;
+      gsheetCreatedBox.classList.remove('hidden');
+
+      const permBadgeText = permission === 'EDIT' ? '✅ Ai có link đều sửa' : '✅ Đã mở quyền xem';
+      gsheetResultBadge.className = 'gsheet-badge gsheet-badge-done';
+      gsheetResultBadge.textContent = permBadgeText;
+      gsheetStatusSubtext.textContent = `Đã tạo file "${result.title || title}" trên Google Drive của bạn!`;
+      btnCreateGsheetText.textContent = 'Tạo Lại Google Sheet Mới';
+
+      appendSheetLinkToSubmissionMessage(result.url, result.title || title);
+
+      // Lưu Google Sheet vào đầu lịch sử để copy lại bất cứ lúc nào
+      saveToHistory({
+        id: 'sheet_' + Date.now().toString(),
+        repoName: `📊 Google Sheet: ${result.title || title}`,
+        repoUrl: result.url,
+        sheetUrl: result.url,
+        subject: inputSubjectName.value.trim() || 'IT206',
+        assignment: result.title || title,
+        studentName: inputStudentName.value.trim(),
+        studentId: inputStudentId.value.trim(),
+        date: new Date().toLocaleString('vi-VN'),
+        fileCount: state.latestSubmittedLinks.length
+      });
+
+      showToast(`Đã tạo Google Sheet "${result.title || title}" & bật chia sẻ công khai!`, 'success');
+      return result;
+    } catch (err) {
+      console.error(err);
+      gsheetResultBadge.className = 'gsheet-badge gsheet-badge-idle';
+      gsheetResultBadge.textContent = '⚠️ Lỗi tạo Sheet';
+      gsheetResultError.textContent = `Không thể tạo Google Sheet tự động: ${err.message}`;
+      gsheetResultError.classList.remove('hidden');
+      btnCreateGsheetText.textContent = 'Thử Tạo Lại Google Sheet';
+      showToast(`Lỗi tạo Google Sheet: ${err.message}`, 'error');
+      return null;
+    } finally {
+      btnCreateGsheet.disabled = false;
+    }
+  }
+
+  if (btnCreateGsheet) {
+    btnCreateGsheet.addEventListener('click', () => {
+      triggerCreateGoogleSheet({ isAuto: false });
+    });
+  }
+
+  if (btnCopyGsheetLink) {
+    btnCopyGsheetLink.addEventListener('click', () => {
+      if (!finalGsheetUrl.value) return;
+      navigator.clipboard.writeText(finalGsheetUrl.value).then(() => {
+        showToast('Đã sao chép link Google Sheet để gửi nhóm trưởng!', 'success');
+      });
+    });
+  }
+
+  if (btnCopyTableOpenSheet) {
+    btnCopyTableOpenSheet.addEventListener('click', () => {
+      if (!state.latestSubmittedLinks || state.latestSubmittedLinks.length === 0) {
+        showToast('Chưa có link bài tập nào để copy!', 'error');
+        return;
+      }
+      const tsv = gsheetClient.buildTsvContent(state.latestSubmittedLinks);
+      navigator.clipboard.writeText(tsv).then(() => {
+        showToast('Đã copy bảng (Bài | Link GitHub)! Vào Google Sheet vừa mở và nhấn Ctrl+V vào ô A1.', 'success');
+        window.open('https://sheets.new', '_blank', 'noopener');
+      }).catch(() => {
+        window.open('https://sheets.new', '_blank', 'noopener');
+        showToast('Đã mở Google Sheet mới!', 'info');
+      });
+    });
+  }
+
+  if (btnDownloadExcel) {
+    btnDownloadExcel.addEventListener('click', () => {
+      if (!state.latestSubmittedLinks || state.latestSubmittedLinks.length === 0) {
+        showToast('Chưa có link bài tập nào để xuất Excel!', 'error');
+        return;
+      }
+      const title = (gsheetTitleInput ? gsheetTitleInput.value.trim() : '') || 'Session';
+      gsheetClient.downloadFormattedExcel(title, state.latestSubmittedLinks);
+      showToast(`Đã tải xuống file "${title}.xls" có kẻ khung & link sẵn!`, 'success');
+    });
+  }
 
   presetPills.forEach(pill => {
     pill.addEventListener('click', () => {
@@ -1274,13 +1641,30 @@ Thumbs.db
         renderBatchTable();
       }
 
-      updateProgressBar(100, `Hoàn tất toàn bộ ${completedLinks.length}/${total} bài tập!`);
+      // Sắp xếp link theo thứ tự bài tự nhiên (Bai 1, Bai 2, ...)
+      const sortedLinks = gsheetClient.sortLinksNaturally(completedLinks);
+
+      // Hiển thị kết quả Batch Mode & bảng Google Sheet
+      renderBatchResults(sortedLinks);
+      populateGsheetResultPanel(sortedLinks);
+
+      if (optAutoGsheet && optAutoGsheet.checked && sortedLinks.length > 0) {
+        if (gsheetClient.isConfigured()) {
+          updateProgressBar(95, 'Đang tự động tạo Google Sheet & mở quyền chia sẻ...');
+          logProgress('Đang tự động tạo Google Sheet nộp bài cho nhóm trưởng...');
+          const sheetRes = await triggerCreateGoogleSheet({ isAuto: true });
+          if (sheetRes && sheetRes.url) {
+            logProgress(`-> Đã tạo Google Sheet công khai: ${sheetRes.url}`, 'success');
+          }
+        } else {
+          logProgress('Lưu ý: Chưa cấu hình Google Apps Script — hãy bấm nút "Google Sheets" góc trên để bật tự tạo Sheet 1 click.', 'info');
+        }
+      }
+
+      updateProgressBar(100, `Hoàn tất toàn bộ ${sortedLinks.length}/${total} bài tập!`);
       logProgress(`Đã hoàn tất! Danh sách các link đã sẵn sàng bên dưới.`, 'success');
 
-      // Hiển thị kết quả Batch Mode
-      renderBatchResults(completedLinks);
-
-      showToast(`Đã tạo thành công ${completedLinks.length} Repository và lấy đầy đủ link!`, 'success');
+      showToast(`Đã tạo thành công ${sortedLinks.length} Repository và lấy đầy đủ link!`, 'success');
 
     } catch (err) {
       console.error(err);
@@ -1466,6 +1850,23 @@ Thumbs.db
         fileCount: uploadQueue.length
       });
 
+      const singleLinkList = [{
+        name: repoName,
+        gitUrl: repoGitUrl,
+        webUrl: newRepo.html_url
+      }];
+      populateGsheetResultPanel(singleLinkList);
+
+      if (optAutoGsheet && optAutoGsheet.checked && gsheetClient.isConfigured()) {
+        updateProgressBar(96, 'Đang tự động tạo Google Sheet & mở quyền chia sẻ...');
+        logProgress('Đang tự động tạo Google Sheet nộp bài...');
+        const sheetRes = await triggerCreateGoogleSheet({ isAuto: true });
+        if (sheetRes && sheetRes.url) {
+          logProgress(`-> Đã tạo Google Sheet công khai: ${sheetRes.url}`, 'success');
+        }
+        updateProgressBar(100, 'Hoàn tất 100%!');
+      }
+
       resultSuccessCard.scrollIntoView({ behavior: 'smooth' });
       showToast('Đã nộp bài thành công!', 'success');
 
@@ -1521,22 +1922,26 @@ Thumbs.db
     state.history.forEach(item => {
       const card = document.createElement('div');
       card.className = 'history-item';
+      const isSheetItem = Boolean(item.sheetUrl);
+      const openHref = isSheetItem ? item.sheetUrl : item.repoUrl.replace('.git', '');
+      const copyBtnLabel = isSheetItem ? 'Copy Link Sheet' : 'Copy Link';
+      const copyBtnClass = isSheetItem ? 'btn-xs btn-history-copy history-sheet-btn' : 'btn-xs btn-history-copy';
       card.innerHTML = `
         <div class="history-item-info">
           <span class="history-item-title">${item.repoName || item.assignment}</span>
           <div class="history-item-meta">
             <span>📅 ${item.date}</span>
-            <span>🔗 <a href="${item.repoUrl.replace('.git', '')}" target="_blank" style="color: var(--accent-cyan); text-decoration: none;">${item.repoName}</a></span>
+            <span>🔗 <a href="${openHref}" target="_blank" rel="noopener" style="color: ${isSheetItem ? '#34d399' : 'var(--accent-cyan)'}; text-decoration: none;">${isSheetItem ? 'Mở Google Sheet' : item.repoName}</a></span>
           </div>
         </div>
         <div class="history-item-actions">
-          <button class="btn-xs btn-history-copy" data-url="${item.repoUrl}" title="Copy Link .git">Copy Link</button>
+          <button class="${copyBtnClass}" data-url="${item.repoUrl}" title="${isSheetItem ? 'Copy Link Google Sheet' : 'Copy Link .git'}">${copyBtnLabel}</button>
         </div>
       `;
 
       card.querySelector('.btn-history-copy').addEventListener('click', () => {
         navigator.clipboard.writeText(item.repoUrl).then(() => {
-          showToast(`Đã sao chép link ${item.repoName}`, 'success');
+          showToast(isSheetItem ? `Đã sao chép link Google Sheet!` : `Đã sao chép link ${item.repoName}`, 'success');
         });
       });
 

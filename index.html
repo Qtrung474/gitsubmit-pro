@@ -46,6 +46,11 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
           </button>
         </div>
+        <button id="btn-gsheet-modal" class="btn-secondary btn-gsheet-header" title="Cài đặt tự động tạo Google Sheet nộp bài">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-svg gsheet-icon-svg"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="9" x2="9" y2="21"></line></svg>
+          <span>Google Sheets</span>
+          <span id="gsheet-header-dot" class="gsheet-status-dot"></span>
+        </button>
         <button id="btn-settings-modal" class="btn-secondary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-svg"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           <span>Cấu hình Token</span>
@@ -288,6 +293,14 @@
           <!-- Options Toggles -->
           <div class="options-checklist">
             <label class="checkbox-container">
+              <input type="checkbox" id="opt-auto-gsheet">
+              <span class="checkmark checkmark-gsheet"></span>
+              <span class="checkbox-label">
+                <strong>Tự động tạo Google Sheet nộp bài & mở quyền xem công khai</strong>
+                <small id="opt-auto-gsheet-hint">Tạo sẵn file Google Sheet (cột Bài | Link GitHub), kẻ bảng căn giữa & trả về link cho nhóm trưởng. <button type="button" id="btn-inline-gsheet-setup" class="btn-inline-link">Cài đặt ngay (60 giây)</button></small>
+              </span>
+            </label>
+            <label class="checkbox-container">
               <input type="checkbox" id="opt-generate-readme">
               <span class="checkmark"></span>
               <span class="checkbox-label">
@@ -379,6 +392,87 @@
               </button>
             </div>
             <div id="batch-links-container" class="batch-links-container"></div>
+          </div>
+
+          <!-- Google Sheet Auto-Creation & Export Box -->
+          <div id="gsheet-result-box" class="gsheet-result-box">
+            <div class="gsheet-box-header">
+              <div class="gsheet-title-row">
+                <span class="gsheet-logo-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="9" x2="9" y2="21"></line></svg>
+                </span>
+                <div>
+                  <h4>Google Sheet Nộp Link (Cho Nhóm Trưởng)</h4>
+                  <span id="gsheet-status-subtext" class="gsheet-subtext">Kẻ bảng chuẩn cột Bài | Link GitHub & tự mở quyền chia sẻ</span>
+                </div>
+              </div>
+              <span id="gsheet-result-badge" class="gsheet-badge gsheet-badge-idle">Sẵn sàng</span>
+            </div>
+
+            <!-- Sheet Title & Sharing Options -->
+            <div class="gsheet-config-row">
+              <div class="gsheet-field">
+                <label for="gsheet-title-input">Tên file Google Sheet</label>
+                <input type="text" id="gsheet-title-input" placeholder="Ví dụ: Session 2">
+              </div>
+              <div class="gsheet-field gsheet-field-perm">
+                <label for="gsheet-perm-select">Quyền chia sẻ</label>
+                <select id="gsheet-perm-select">
+                  <option value="VIEW">Ai có link đều xem</option>
+                  <option value="EDIT">Ai có link đều sửa</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Mini Preview of Table -->
+            <div class="gsheet-mini-preview-wrap">
+              <table class="gsheet-mini-table">
+                <thead>
+                  <tr>
+                    <th style="width: 58px;">Bài</th>
+                    <th>Link GitHub</th>
+                  </tr>
+                </thead>
+                <tbody id="gsheet-preview-tbody"></tbody>
+              </table>
+            </div>
+
+            <!-- Created Google Sheet URL Display -->
+            <div id="gsheet-created-box" class="gsheet-created-box hidden">
+              <div class="gsheet-link-display">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                <input type="text" id="final-gsheet-url" readonly value="">
+              </div>
+              <div class="repo-link-actions">
+                <button type="button" id="btn-copy-gsheet-link" class="btn-gsheet-copy">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  Copy Link Sheet
+                </button>
+                <a id="btn-open-gsheet" href="#" target="_blank" rel="noopener" class="btn-open">
+                  Mở Google Sheet
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Google Sheet Error / Info Alert -->
+            <div id="gsheet-result-error" class="token-feedback error hidden"></div>
+
+            <!-- Action Buttons -->
+            <div class="gsheet-actions-bar">
+              <button type="button" id="btn-create-gsheet" class="btn-gsheet-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="9" x2="9" y2="21"></line></svg>
+                <span id="btn-create-gsheet-text">Tự Động Tạo Google Sheet</span>
+              </button>
+              <div class="gsheet-fallback-actions">
+                <button type="button" id="btn-copy-table-open-sheet" class="btn-xs btn-gsheet-sub" title="Copy sẵn bảng Bài | Link GitHub và mở sheets.new để bấm Ctrl+V ngay (không cần cài đặt)">
+                  📋 Copy Bảng & Mở Sheet Mới
+                </button>
+                <button type="button" id="btn-download-excel" class="btn-xs btn-gsheet-sub" title="Tải file Excel (.xls) có kẻ khung và link sẵn">
+                  📥 Tải Excel (.xls)
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Quick Submission Message Generator -->
@@ -487,11 +581,89 @@ git push -u origin main</code></pre>
     </div>
   </div>
 
+  <!-- Google Sheets Setup Modal -->
+  <div id="gsheet-modal" class="modal-overlay hidden">
+    <div class="modal-container modal-container-wide">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge modal-icon-gsheet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="9" x2="9" y2="21"></line></svg>
+          </div>
+          <div>
+            <h3>Kết Nối Tự Động Tạo Google Sheet</h3>
+            <p>Cài đặt 1 lần duy nhất (60 giây) bằng Google Apps Script miễn phí, chạy thẳng vào Google Drive của bạn</p>
+          </div>
+        </div>
+        <button id="btn-close-gsheet-modal" class="btn-close-modal">&times;</button>
+      </div>
+
+      <div class="modal-body modal-body-scroll">
+        <div class="form-group">
+          <label for="input-gsheet-url">URL Ứng Dụng Web (Google Apps Script Web App URL)</label>
+          <input type="url" id="input-gsheet-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" autocomplete="off">
+          <span class="input-desc">URL chỉ lưu cục bộ trong trình duyệt của bạn (LocalStorage). Khi nộp bài xong, app sẽ tạo Google Sheet mới ngay trên Google Drive của bạn và tự bật chia sẻ!</span>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="select-gsheet-permission">Quyền chia sẻ mặc định</label>
+            <select id="select-gsheet-permission">
+              <option value="VIEW">Bất kỳ ai có link đều XEM được (Khuyên dùng)</option>
+              <option value="EDIT">Bất kỳ ai có link đều CHỈNH SỬA được</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="select-gsheet-title-format">Kiểu đặt tên file Google Sheet</label>
+            <select id="select-gsheet-title-format">
+              <option value="session">Chỉ Session (Ví dụ: Session 2)</option>
+              <option value="session_subject">Session + Môn học (Ví dụ: Session 2 - IT301)</option>
+              <option value="full">Đầy đủ (Session 2 - IT301 - Họ Tên)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="token-guide-box gsheet-guide-box">
+          <div class="guide-header-row">
+            <h4>Hướng dẫn cài đặt 1 lần trong 60 giây:</h4>
+            <button type="button" id="btn-copy-apps-script" class="btn-sm-copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              Copy Code Apps Script
+            </button>
+          </div>
+          <ol class="guide-steps">
+            <li>Mở <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Google Apps Script (Bấm tạo dự án mới)</a> bằng tài khoản Google của bạn.</li>
+            <li>Xóa toàn bộ code mẫu có sẵn (<code>function myFunction()...</code>) và <strong>dán đoạn code bên dưới</strong> vào, sau đó bấm <strong>Lưu (Ctrl+S)</strong>.</li>
+            <li>Bấm nút xanh <strong>Triển khai (Deploy)</strong> ở góc trên phải ➔ <strong>Tùy chọn triển khai mới (New deployment)</strong>.</li>
+            <li>Bấm biểu tượng bánh răng ⚙ cạnh <em>Chọn loại</em> ➔ chọn <strong>Ứng dụng web (Web app)</strong>.</li>
+            <li>Mục <strong>Thực thi với tư cách (Execute as)</strong> chọn <code>Tôi (Me)</code>; mục <strong>Ai có quyền truy cập (Who has access)</strong> chọn <code>Bất kỳ ai (Anyone)</code> ➔ bấm <strong>Triển khai (Deploy)</strong>.</li>
+            <li>Bấm <strong>Ủy quyền truy cập</strong> (nếu hiện cảnh báo <em>Google chưa xác minh</em>, bấm <strong>Nâng cao / Advanced</strong> ➔ <strong>Đi tới dự án không có tiêu đề</strong> ➔ <strong>Cho phép</strong> — đây là script của chính bạn).</li>
+            <li>Copy <strong>URL ứng dụng web</strong> (kết thúc bằng <code>/exec</code>) dán vào ô phía trên và bấm <strong>Kiểm Tra & Lưu</strong>!</li>
+          </ol>
+
+          <details class="script-code-details">
+            <summary>Xem mã nguồn Apps Script (tự tạo bảng Bài | Link GitHub & mở quyền chia sẻ)</summary>
+            <pre class="cli-code-block apps-script-preview"><code id="apps-script-code-preview"></code></pre>
+          </details>
+        </div>
+
+        <div id="gsheet-test-feedback" class="token-feedback hidden"></div>
+      </div>
+
+      <div class="modal-footer modal-footer-split">
+        <button type="button" id="btn-disconnect-gsheet" class="btn-danger-outline hidden">Ngắt kết nối</button>
+        <button type="button" id="btn-test-save-gsheet" class="btn-gsheet-primary flex-1">
+          <span id="gsheet-save-btn-text">Kiểm Tra & Lưu Kết Nối</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toast-container" class="toast-container"></div>
 
   <!-- App Scripts -->
   <script src="github-api.js"></script>
+  <script src="google-sheets-api.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
