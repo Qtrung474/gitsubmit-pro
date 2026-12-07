@@ -14,13 +14,20 @@ class GoogleSheetsClient {
     this.titleFormat = localStorage.getItem('gitsubmit_gsheet_title_format') || 'session'; // 'session' | 'session_subject' | 'full'
   }
 
+  normalizeWebhookUrl(rawUrl) {
+    let url = (rawUrl || '').trim();
+    // Nếu user lỡ copy link có /macros/u/0/s/... thì chuẩn hóa về /macros/s/...
+    url = url.replace(/https:\/\/script\.google\.com\/macros\/u\/\d+\/s\//i, 'https://script.google.com/macros/s/');
+    return url;
+  }
+
   isConfigured() {
-    return Boolean(this.webhookUrl && this.webhookUrl.startsWith('https://script.google.com/'));
+    return Boolean(this.webhookUrl && this.webhookUrl.startsWith('https://script.google.com/macros/s/') && this.webhookUrl.endsWith('/exec'));
   }
 
   setConfig({ webhookUrl, permission, titleFormat }) {
     if (typeof webhookUrl === 'string') {
-      this.webhookUrl = webhookUrl.trim();
+      this.webhookUrl = this.normalizeWebhookUrl(webhookUrl);
       if (this.webhookUrl) {
         localStorage.setItem('gitsubmit_gsheet_webhook', this.webhookUrl);
       } else {
@@ -96,44 +103,116 @@ class GoogleSheetsClient {
   }
 
   /**
-   * Kiểm tra kết nối với Google Apps Script Web App URL (qua GET)
+   * Gọi Apps Script qua JSONP (<script>) để vượt qua mọi lỗi CORS (khi mở từ file:// hoặc bị chặn redirect)
+   */
+  callJsonp(baseUrl, params = {}, timeoutMs = 15000) {
+    return new Promise((resolve, reject) => {
+      const cbName = '__gitsubmit_gsheet_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+      const script = document.createElement('script');
+      let settled = false;
+
+      const cleanup = () => {
+        if (script.parentNode) script.parentNode.removeChild(script);
+        try {
+          delete window[cbName];
+        } catch (e) {
+          window[cbName] = undefined;
+        }
+      };
+
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(new Error('Hết thời gian chờ phản hồi từ Apps Script.'));
+      }, timeoutMs);
+
+      window[cbName] = (data) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+        resolve(data);
+      };
+
+      const query = new URLSearchParams({ ...params, callback: cbName });
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      script.src = `${baseUrl}${sep}${query.toString()}`;
+      script.async = true;
+      script.onerror = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+        reject(new Error('Không thể tải phản hồi từ Apps Script.'));
+      };
+
+      document.head.appendChild(script);
+    });
+  }
+
+  /**
+   * Kiểm tra kết nối với Google Apps Script Web App URL (qua GET fetch + JSONP dự phòng)
    */
   async verifyWebhook(urlToTest) {
-    const url = (urlToTest || this.webhookUrl || '').trim();
+    const url = this.normalizeWebhookUrl(urlToTest || this.webhookUrl || '');
     if (!url) {
       throw new Error('Vui lòng dán URL Web App của Google Apps Script!');
     }
     if (!url.startsWith('https://script.google.com/macros/s/')) {
-      throw new Error('URL không đúng định dạng Google Apps Script (phải bắt đầu bằng https://script.google.com/macros/s/...).');
+      throw new Error('URL không đúng định dạng Google Apps Script (phải bắt đầu bằng https://script.google.com/macros/s/... và kết thúc bằng /exec).');
+    }
+    if (url.endsWith('/dev')) {
+      throw new Error('Bạn đang dán nhầm link thử nghiệm (/dev)! Hãy copy "URL ứng dụng web" kết thúc bằng /exec ở cửa sổ Triển khai (Deploy).');
+    }
+    if (!url.endsWith('/exec')) {
+      throw new Error('URL Web App phải kết thúc bằng "/exec". Hãy kiểm tra lại xem bạn có copy thiếu chữ hoặc copy nhầm Mã triển khai không!');
     }
 
-    let response;
+    // Cách 1: Gọi fetch GET chuẩn
     try {
-      response = await fetch(url, {
+      const response = await fetch(url, {
         method: 'GET',
-        redirect: 'follow'
+        redirect: 'follow',
+        credentials: 'omit'
       });
-    } catch (networkErr) {
-      throw new Error('Không thể kết nối tới Apps Script. Hãy đảm bảo mục "Ai có quyền truy cập" đã chọn "Bất kỳ ai (Anyone)" khi triển khai!');
+
+      if (response.ok) {
+        const text = await response.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          throw new Error('Apps Script trả về trang HTML thay vì JSON. Hãy kiểm tra: 1) Đã bấm Lưu (Ctrl+S) trước khi Triển khai chưa? 2) Mở thử URL trên tab mới xem Google báo lỗi gì.');
+        }
+        if (!data.ok) {
+          throw new Error(data.error || 'Apps Script báo lỗi không xác định.');
+        }
+        return data;
+      }
+    } catch (fetchErr) {
+      // Nếu lỗi đã rõ ràng (không phải lỗi mạng/CORS TypeError) thì ném luôn
+      if (fetchErr && !/Failed to fetch|NetworkError|Load failed/i.test(fetchErr.message || '')) {
+        throw fetchErr;
+      }
     }
 
-    if (!response.ok) {
-      throw new Error(`Apps Script trả về lỗi HTTP ${response.status}. Hãy kiểm tra lại quyền truy cập Web App!`);
-    }
-
-    const text = await response.text();
-    let data;
+    // Cách 2: Tự động thử JSONP (<script>) phòng trường hợp trình duyệt chặn CORS
     try {
-      data = JSON.parse(text);
-    } catch (e) {
-      throw new Error('Phản hồi không phải JSON hợp lệ. Hãy chắc chắn bạn đã dán đúng code Apps Script và chọn "Ai có quyền truy cập: Bất kỳ ai (Anyone)".');
+      const jsonpData = await this.callJsonp(url, { ping: '1' }, 10000);
+      if (jsonpData && jsonpData.ok) {
+        return jsonpData;
+      }
+      if (jsonpData && jsonpData.error) {
+        throw new Error(jsonpData.error);
+      }
+    } catch (jsonpErr) {
+      // Bỏ qua để báo hướng dẫn chẩn đoán chi tiết bên dưới
     }
 
-    if (!data.ok) {
-      throw new Error(data.error || 'Apps Script báo lỗi không xác định.');
-    }
-
-    return data;
+    throw new Error(
+      'Không kết nối được tới Apps Script! Nguyên nhân thường gặp: (1) Bạn quên bấm Lưu (Ctrl+S) code trước khi bấm Triển khai, hoặc đã sửa code nhưng chưa tạo "Tùy chọn triển khai mới"; (2) Mục "Người có quyền truy cập" chưa phải "Bất kỳ ai". Hãy bấm nút "Mở thử link" bên cạnh ô URL để xem trình duyệt báo lỗi gì!'
+    );
   }
 
   /**
@@ -155,38 +234,51 @@ class GoogleSheetsClient {
       rows: rows.map(r => [r.bai, r.url])
     };
 
-    // Dùng Content-Type text/plain để tránh CORS preflight OPTIONS với Google Apps Script
-    let response;
+    // Cách 1: POST text/plain (tránh CORS preflight OPTIONS)
     try {
-      response = await fetch(this.webhookUrl, {
+      const response = await fetch(this.webhookUrl, {
         method: 'POST',
         redirect: 'follow',
+        credentials: 'omit',
         headers: {
           'Content-Type': 'text/plain;charset=utf-8'
         },
         body: JSON.stringify(payload)
       });
-    } catch (networkErr) {
-      throw new Error('Lỗi mạng hoặc CORS khi gọi Apps Script. Hãy kiểm tra lại bản triển khai Web App (chọn "Bất kỳ ai / Anyone").');
+
+      if (response.ok) {
+        const text = await response.text();
+        const data = JSON.parse(text);
+        if (!data.ok) {
+          throw new Error(data.error || 'Apps Script gặp lỗi khi tạo Google Sheet.');
+        }
+        return data;
+      }
+    } catch (fetchErr) {
+      if (fetchErr && !/Failed to fetch|NetworkError|Load failed|Unexpected token/i.test(fetchErr.message || '')) {
+        throw fetchErr;
+      }
     }
 
-    if (!response.ok) {
-      throw new Error(`Không thể tạo Google Sheet (HTTP ${response.status}).`);
-    }
-
-    const text = await response.text();
-    let data;
+    // Cách 2: Dự phòng qua JSONP (chạy qua doGet nếu trình duyệt chặn CORS POST)
     try {
-      data = JSON.parse(text);
-    } catch (e) {
-      throw new Error('Apps Script không trả về JSON hợp lệ. Hãy kiểm tra lại code và triển khai phiên bản mới.');
+      const encodedPayload = JSON.stringify(payload);
+      const data = await this.callJsonp(this.webhookUrl, {
+        action: 'create',
+        payload: encodedPayload
+      }, 25000);
+
+      if (data && data.ok) {
+        return data;
+      }
+      if (data && data.error) {
+        throw new Error(data.error);
+      }
+    } catch (jsonpErr) {
+      throw new Error('Không thể gọi Apps Script để tạo Sheet. Hãy kiểm tra lại: đã bấm Lưu (Ctrl+S), chọn "Bất kỳ ai" và triển khai bản mới chưa (hoặc bấm "Copy Bảng & Mở Sheet Mới" để dùng ngay).');
     }
 
-    if (!data.ok) {
-      throw new Error(data.error || 'Apps Script gặp lỗi khi tạo Google Sheet.');
-    }
-
-    return data;
+    throw new Error('Không thể tạo Google Sheet từ Apps Script.');
   }
 
   /**
@@ -258,85 +350,110 @@ class GoogleSheetsClient {
 
   /**
    * Mã nguồn Google Apps Script mẫu để người dùng copy & deploy 1 lần duy nhất
+   * Hỗ trợ cả JSON (fetch GET/POST) và JSONP (callback) để không bao giờ bị lỗi CORS
    */
   getAppsScriptTemplate() {
     return `/**
- * GitSubmit Pro - Tự động tạo Google Sheet nộp bài & mở quyền chia sẻ
- * Hướng dẫn: Triển khai (Deploy) -> Ứng dụng web (Web app)
- * - Thực thi với tư cách: Tôi (Me)
- * - Ai có quyền truy cập: Bất kỳ ai (Anyone)
+ * GitSubmit Pro - Tự động tạo Google Sheet nộp bài & mở quyền chia sẻ (v1.1)
+ * QUAN TRỌNG: Dán xong nhớ bấm Lưu (Ctrl+S), rồi mới bấm Triển khai -> Tùy chọn triển khai mới -> Ứng dụng web
+ * - Thực thi bằng tên: Tôi (Me)
+ * - Người có quyền truy cập: Bất kỳ ai (Anyone)
  */
 
-function doGet() {
+function makeResponse_(obj, callbackName) {
+  var json = JSON.stringify(obj);
+  if (callbackName) {
+    var safeCb = String(callbackName).replace(/[^a-zA-Z0-9_$.]/g, '');
+    return ContentService
+      .createTextOutput(safeCb + '(' + json + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
   return ContentService
-    .createTextOutput(JSON.stringify({
+    .createTextOutput(json)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function createSubmissionSheet_(data) {
+  var title = data.title || 'Session 1';
+  var rows = data.rows || [];
+  var permissionMode = (data.permission || 'VIEW').toUpperCase();
+
+  // 1. Tạo file Google Sheet mới
+  var ss = SpreadsheetApp.create(title);
+  var sheet = ss.getSheets()[0];
+
+  // 2. Ghi tiêu đề và dữ liệu giống mẫu (Bài | Link GitHub)
+  var tableData = [['Bài', 'Link GitHub']];
+  for (var i = 0; i < rows.length; i++) {
+    tableData.push([rows[i][0], rows[i][1]]);
+  }
+
+  var numRows = tableData.length;
+  var range = sheet.getRange(1, 1, numRows, 2);
+  range.setValues(tableData);
+
+  // 3. Định dạng giống hệt mẫu: căn giữa, kẻ khung đen, font Arial 10
+  range
+    .setFontFamily('Arial')
+    .setFontSize(10)
+    .setHorizontalAlignment('center')
+    .setVerticalAlignment('middle')
+    .setBorder(true, true, true, true, true, true, '#000000', SpreadsheetApp.BorderStyle.SOLID);
+
+  // Chỉnh độ rộng cột gọn đẹp, không bị cắt link
+  sheet.setColumnWidth(1, 100);
+  sheet.autoResizeColumn(2);
+  var col2Width = sheet.getColumnWidth(2);
+  sheet.setColumnWidth(2, Math.max(col2Width + 40, 420));
+
+  SpreadsheetApp.flush();
+
+  // 4. Tự động bật chia sẻ công khai cho nhóm trưởng / thầy cô
+  var file = DriveApp.getFileById(ss.getId());
+  var drivePerm = permissionMode === 'EDIT'
+    ? DriveApp.Permission.EDIT
+    : DriveApp.Permission.VIEW;
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, drivePerm);
+
+  return {
+    ok: true,
+    id: ss.getId(),
+    title: title,
+    url: ss.getUrl(),
+    permission: permissionMode
+  };
+}
+
+function doGet(e) {
+  var params = (e && e.parameter) ? e.parameter : {};
+  var cb = params.callback || '';
+  try {
+    if (params.action === 'create' && params.payload) {
+      var data = JSON.parse(params.payload);
+      return makeResponse_(createSubmissionSheet_(data), cb);
+    }
+    return makeResponse_({
       ok: true,
       service: 'GitSubmit Google Sheets Bridge',
-      version: '1.0'
-    }))
-    .setMimeType(ContentService.MimeType.JSON);
+      version: '1.1'
+    }, cb);
+  } catch (err) {
+    return makeResponse_({
+      ok: false,
+      error: err.toString()
+    }, cb);
+  }
 }
 
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
-    var title = data.title || 'Session 1';
-    var rows = data.rows || [];
-    var permissionMode = (data.permission || 'VIEW').toUpperCase();
-
-    // 1. Tạo file Google Sheet mới
-    var ss = SpreadsheetApp.create(title);
-    var sheet = ss.getSheets()[0];
-
-    // 2. Ghi tiêu đề và dữ liệu giống mẫu (Bài | Link GitHub)
-    var tableData = [['Bài', 'Link GitHub']];
-    for (var i = 0; i < rows.length; i++) {
-      tableData.push([rows[i][0], rows[i][1]]);
-    }
-
-    var numRows = tableData.length;
-    var range = sheet.getRange(1, 1, numRows, 2);
-    range.setValues(tableData);
-
-    // 3. Định dạng giống hệt mẫu: căn giữa, kẻ khung đen, font Arial 10
-    range
-      .setFontFamily('Arial')
-      .setFontSize(10)
-      .setHorizontalAlignment('center')
-      .setVerticalAlignment('middle')
-      .setBorder(true, true, true, true, true, true, '#000000', SpreadsheetApp.BorderStyle.SOLID);
-
-    // Chỉnh độ rộng cột gọn đẹp, không bị cắt link
-    sheet.setColumnWidth(1, 100);
-    sheet.autoResizeColumn(2);
-    var col2Width = sheet.getColumnWidth(2);
-    sheet.setColumnWidth(2, Math.max(col2Width + 40, 420));
-
-    SpreadsheetApp.flush();
-
-    // 4. Tự động bật chia sẻ công khai cho nhóm trưởng / thầy cô
-    var file = DriveApp.getFileById(ss.getId());
-    var drivePerm = permissionMode === 'EDIT'
-      ? DriveApp.Permission.EDIT
-      : DriveApp.Permission.VIEW;
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, drivePerm);
-
-    return ContentService
-      .createTextOutput(JSON.stringify({
-        ok: true,
-        id: ss.getId(),
-        title: title,
-        url: ss.getUrl(),
-        permission: permissionMode
-      }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return makeResponse_(createSubmissionSheet_(data), '');
   } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({
-        ok: false,
-        error: err.toString()
-      }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return makeResponse_({
+      ok: false,
+      error: err.toString()
+    }, '');
   }
 }`;
   }

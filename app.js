@@ -112,6 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const gsheetModal = document.getElementById('gsheet-modal');
   const btnCloseGsheetModal = document.getElementById('btn-close-gsheet-modal');
   const inputGsheetUrl = document.getElementById('input-gsheet-url');
+  const btnTestOpenGsheetUrl = document.getElementById('btn-test-open-gsheet-url');
   const selectGsheetPermission = document.getElementById('select-gsheet-permission');
   const selectGsheetTitleFormat = document.getElementById('select-gsheet-title-format');
   const btnCopyAppsScript = document.getElementById('btn-copy-apps-script');
@@ -495,8 +496,20 @@ git push -u origin main`;
   if (btnCopyAppsScript) {
     btnCopyAppsScript.addEventListener('click', () => {
       navigator.clipboard.writeText(gsheetClient.getAppsScriptTemplate()).then(() => {
-        showToast('Đã sao chép code Apps Script! Hãy dán vào script.google.com và Triển khai.', 'success');
+        showToast('Đã sao chép code Apps Script! Hãy dán vào script.google.com, bấm Ctrl+S rồi Triển khai.', 'success');
       });
+    });
+  }
+
+  if (btnTestOpenGsheetUrl) {
+    btnTestOpenGsheetUrl.addEventListener('click', () => {
+      const urlVal = gsheetClient.normalizeWebhookUrl(inputGsheetUrl.value);
+      if (!urlVal) {
+        showToast('Hãy dán URL Apps Script vào ô bên dưới trước nhé!', 'error');
+        inputGsheetUrl.focus();
+        return;
+      }
+      window.open(urlVal, '_blank', 'noopener');
     });
   }
 
@@ -516,7 +529,8 @@ git push -u origin main`;
 
   if (btnTestSaveGsheet) {
     btnTestSaveGsheet.addEventListener('click', async () => {
-      const urlVal = inputGsheetUrl.value.trim();
+      const urlVal = gsheetClient.normalizeWebhookUrl(inputGsheetUrl.value);
+      inputGsheetUrl.value = urlVal;
       const permVal = selectGsheetPermission.value;
       const fmtVal = selectGsheetTitleFormat.value;
 

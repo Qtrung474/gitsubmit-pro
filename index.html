@@ -599,9 +599,12 @@ git push -u origin main</code></pre>
 
       <div class="modal-body modal-body-scroll">
         <div class="form-group">
-          <label for="input-gsheet-url">URL Ứng Dụng Web (Google Apps Script Web App URL)</label>
+          <div class="repo-name-header">
+            <label for="input-gsheet-url">URL Ứng Dụng Web (Google Apps Script Web App URL)</label>
+            <button type="button" id="btn-test-open-gsheet-url" class="btn-text-action" title="Mở URL trên tab mới để kiểm tra xem Apps Script đã chạy đúng chưa">Mở thử link ↗</button>
+          </div>
           <input type="url" id="input-gsheet-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" autocomplete="off">
-          <span class="input-desc">URL chỉ lưu cục bộ trong trình duyệt của bạn (LocalStorage). Khi nộp bài xong, app sẽ tạo Google Sheet mới ngay trên Google Drive của bạn và tự bật chia sẻ!</span>
+          <span class="input-desc">Phải là link kết thúc bằng <code>/exec</code> (không phải <code>/dev</code>). Mở thử link phải hiện dòng <code>{"ok":true,...}</code> là thành công!</span>
         </div>
 
         <div class="form-row-2">
