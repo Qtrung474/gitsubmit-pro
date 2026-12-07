@@ -308,16 +308,19 @@
 
             <div class="options-checklist">
               <!-- Highlighted Google Sheet Automation Switch -->
-              <label class="switch-row switch-row-featured">
+              <div class="switch-row switch-row-featured" id="gsheet-switch-row">
                 <div class="switch-info">
-                  <strong>Tự động tạo Google Sheet nộp bài & mở quyền chia sẻ</strong>
+                  <div class="switch-title-line">
+                    <label for="opt-auto-gsheet" class="switch-title-label">Tự động tạo Google Sheet nộp bài & mở quyền chia sẻ</label>
+                    <span id="gsheet-toggle-state-pill" class="toggle-state-pill toggle-state-off">Đang TẮT</span>
+                  </div>
                   <small id="opt-auto-gsheet-hint">Tạo sẵn file Google Sheet (cột Bài | Link GitHub), kẻ bảng căn giữa & mở quyền xem công khai. <button type="button" id="btn-inline-gsheet-setup" class="btn-inline-link">Cài đặt ngay (60 giây)</button></small>
                 </div>
-                <span class="toggle-switch toggle-switch-emerald">
+                <label class="toggle-switch toggle-switch-emerald" for="opt-auto-gsheet" title="Bật / Tắt tự động tạo Google Sheet">
                   <input type="checkbox" id="opt-auto-gsheet">
                   <span class="toggle-slider"></span>
-                </span>
-              </label>
+                </label>
+              </div>
 
               <!-- Compact 2-Column Repo File Toggles -->
               <div class="options-subgrid">

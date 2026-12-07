@@ -565,46 +565,71 @@ textarea::placeholder {
 .radio-pill-group {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5px;
+  gap: 4px;
   background: var(--bg-muted);
   padding: 3px;
   border-radius: 10px;
-  border: 1px solid var(--border-subtle);
-  height: 39px;
+  border: 1px solid var(--border-strong);
+  height: 40px;
+  align-items: stretch;
 }
 
-.radio-pill {
+.form-group label.radio-pill {
   cursor: pointer;
   display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 0;
+  height: 100%;
+  margin: 0;
+  font-size: inherit;
 }
 
 .radio-pill input[type="radio"] {
-  display: none;
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
 }
 
 .radio-pill .pill-content {
   width: 100%;
-  display: flex;
+  height: 100%;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 0 8px;
+  gap: 6px;
+  padding: 0 10px;
   border-radius: 7px;
-  font-size: 0.8rem;
+  font-size: 0.81rem;
   font-weight: 600;
   color: var(--text-muted);
   transition: var(--transition);
+  white-space: nowrap;
+}
+
+.radio-pill:hover .pill-content {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .radio-pill .pill-content svg {
   width: 14px;
   height: 14px;
+  flex-shrink: 0;
 }
 
-.radio-pill input[type="radio"]:checked + .pill-content {
-  background: #ffffff;
-  color: var(--primary);
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+.radio-pill input[type="radio"][value="public"]:checked + .pill-content {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+}
+
+.radio-pill input[type="radio"][value="private"]:checked + .pill-content {
+  background: #334155;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
 }
 
 /* Single Mode Fields */
@@ -1285,10 +1310,53 @@ textarea::placeholder {
 .switch-row-featured {
   background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
   border-color: #a7f3d0;
+  cursor: default;
 }
 .switch-row-featured:hover {
   border-color: #6ee7b7;
   background: #ecfdf5;
+}
+.switch-row-featured.is-disabled {
+  background: var(--bg-subtle);
+  border-color: var(--border-subtle);
+}
+.switch-row-featured.is-disabled:hover {
+  border-color: var(--border-strong);
+  background: #ffffff;
+}
+
+.switch-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.switch-title-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.toggle-state-pill {
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.toggle-state-on {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #047857;
+}
+.toggle-state-off {
+  background: var(--bg-muted);
+  border: 1px solid var(--border-strong);
+  color: var(--text-dim);
 }
 
 .switch-row-compact {
@@ -1312,7 +1380,7 @@ textarea::placeholder {
   display: block;
   font-size: 0.74rem;
   color: var(--text-dim);
-  margin-top: 2px;
+  margin-top: 3px;
   line-height: 1.4;
 }
 
@@ -1329,9 +1397,11 @@ textarea::placeholder {
 .toggle-switch {
   position: relative;
   display: inline-block;
-  width: 42px;
-  height: 24px;
-  min-width: 42px;
+  width: 44px;
+  height: 25px;
+  min-width: 44px;
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 .toggle-switch input {
@@ -1347,18 +1417,19 @@ textarea::placeholder {
   background-color: #cbd5e1;
   border-radius: var(--radius-full);
   transition: var(--transition);
+  cursor: pointer;
 }
 
 .toggle-slider::before {
   content: "";
   position: absolute;
-  height: 18px;
-  width: 18px;
+  height: 19px;
+  width: 19px;
   left: 3px;
   top: 3px;
   background-color: #ffffff;
   border-radius: 50%;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
   transition: var(--transition);
 }
 
@@ -1371,7 +1442,7 @@ textarea::placeholder {
 }
 
 .toggle-switch input:checked + .toggle-slider::before {
-  transform: translateX(18px);
+  transform: translateX(19px);
 }
 
 .btn-inline-link {

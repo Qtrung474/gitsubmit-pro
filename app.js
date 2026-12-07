@@ -87,6 +87,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Options & Actions
   const optAutoGsheet = document.getElementById('opt-auto-gsheet');
   const optAutoGsheetHint = document.getElementById('opt-auto-gsheet-hint');
+  const gsheetSwitchRow = document.getElementById('gsheet-switch-row');
+  const gsheetToggleStatePill = document.getElementById('gsheet-toggle-state-pill');
   const optGenerateReadme = document.getElementById('opt-generate-readme');
   const optGenerateGitignore = document.getElementById('opt-generate-gitignore');
   const btnStartProcess = document.getElementById('btn-start-process');
@@ -450,6 +452,21 @@ git push -u origin main`;
   });
 
   // --- Google Sheets Modal & Integration ---
+  function updateGsheetToggleVisual() {
+    const isOn = Boolean(optAutoGsheet && optAutoGsheet.checked);
+    if (gsheetSwitchRow) {
+      gsheetSwitchRow.classList.toggle('is-disabled', !isOn);
+    }
+    if (gsheetToggleStatePill) {
+      gsheetToggleStatePill.className = isOn
+        ? 'toggle-state-pill toggle-state-on'
+        : 'toggle-state-pill toggle-state-off';
+      gsheetToggleStatePill.textContent = isOn
+        ? 'Đang BẬT'
+        : 'Đang TẮT • chỉ đẩy GitHub';
+    }
+  }
+
   function updateGsheetConnectionUI() {
     const connected = gsheetClient.isConfigured();
 
@@ -469,6 +486,8 @@ git push -u origin main`;
         optAutoGsheet.checked = savedAuto === 'true';
       }
     }
+
+    updateGsheetToggleVisual();
 
     if (optAutoGsheetHint) {
       if (connected) {
@@ -520,10 +539,17 @@ git push -u origin main`;
 
   if (optAutoGsheet) {
     optAutoGsheet.addEventListener('change', () => {
-      localStorage.setItem('gitsubmit_gsheet_auto', String(optAutoGsheet.checked));
-      if (optAutoGsheet.checked && !gsheetClient.isConfigured()) {
+      const isOn = optAutoGsheet.checked;
+      localStorage.setItem('gitsubmit_gsheet_auto', String(isOn));
+      updateGsheetToggleVisual();
+
+      if (isOn && !gsheetClient.isConfigured()) {
         showToast('Hãy dán URL Google Apps Script (chỉ mất 60 giây) để bật tự động tạo Google Sheet!', 'info');
         openGsheetModal();
+      } else if (isOn) {
+        showToast('Đã BẬT tự động tạo Google Sheet sau khi đẩy bài!', 'success');
+      } else {
+        showToast('Đã TẮT tự động tạo Google Sheet (lần nộp này chỉ đẩy bài lên GitHub).', 'info');
       }
     });
   }
