@@ -136,6 +136,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnCopyLink = document.getElementById('btn-copy-link');
   const btnOpenRepo = document.getElementById('btn-open-repo');
 
+  // Workflow Stepper, Profile Pill & History Counter
+  const stepperSteps = [
+    document.getElementById('stepper-step-1'),
+    document.getElementById('stepper-step-2'),
+    document.getElementById('stepper-step-3')
+  ];
+  const profileSummaryPill = document.getElementById('student-profile-pill');
+  const historyCountPill = document.getElementById('history-count-badge');
+
   // Batch Result Elements
   const batchResultsBox = document.getElementById('batch-results-box');
   const batchLinksContainer = document.getElementById('batch-links-container');
@@ -324,6 +333,8 @@ git push -u origin main`;
     updateRepoNameSuggestion();
     renderHistory();
     updateGsheetConnectionUI();
+    updateProfileSummaryPill();
+    setWorkflowStep(1);
 
     if (appsScriptCodePreview) {
       appsScriptCodePreview.textContent = gsheetClient.getAppsScriptTemplate();
@@ -336,6 +347,29 @@ git push -u origin main`;
     }
   }
 
+  function setWorkflowStep(activeStep) {
+    stepperSteps.forEach((el, idx) => {
+      if (!el) return;
+      const num = idx + 1;
+      el.classList.remove('active', 'done');
+      if (num < activeStep) {
+        el.classList.add('done');
+      } else if (num === activeStep) {
+        el.classList.add('active');
+      }
+    });
+  }
+
+  function updateProfileSummaryPill() {
+    if (!profileSummaryPill) return;
+    const name = inputStudentName ? inputStudentName.value.trim() : '';
+    const sid = inputStudentId ? inputStudentId.value.trim() : '';
+    const parts = [];
+    if (name) parts.push(name);
+    if (sid) parts.push(sid);
+    profileSummaryPill.textContent = parts.length > 0 ? parts.join(' • ') : 'Tùy chọn';
+  }
+
   function saveStudentPreferences() {
     localStorage.setItem('gitsubmit_student_name', inputStudentName.value.trim());
     localStorage.setItem('gitsubmit_student_id', inputStudentId.value.trim());
@@ -343,6 +377,7 @@ git push -u origin main`;
     if (inputSessionNumber) {
       localStorage.setItem('gitsubmit_session_number', inputSessionNumber.value.trim());
     }
+    updateProfileSummaryPill();
   }
 
   // --- GitHub Authentication ---
@@ -1545,6 +1580,7 @@ Thumbs.db
     progressContainer.classList.remove('hidden');
     progressLogs.innerHTML = '';
     resultSuccessCard.classList.add('hidden');
+    setWorkflowStep(2);
 
     const total = state.batchItems.length;
     const completedLinks = [];
@@ -1693,6 +1729,7 @@ Thumbs.db
 
   function renderBatchResults(links) {
     resultSuccessCard.classList.remove('hidden');
+    setWorkflowStep(3);
     singleResultBox.classList.add('hidden');
     batchResultsBox.classList.remove('hidden');
     batchLinksContainer.innerHTML = '';
@@ -1765,6 +1802,7 @@ Thumbs.db
     progressContainer.classList.remove('hidden');
     progressLogs.innerHTML = '';
     resultSuccessCard.classList.add('hidden');
+    setWorkflowStep(2);
 
     try {
       updateProgressBar(10, 'Đang xác thực thông tin tài khoản GitHub...');
@@ -1833,6 +1871,7 @@ Thumbs.db
 
       // Hiển thị kết quả Single Mode
       resultSuccessCard.classList.remove('hidden');
+      setWorkflowStep(3);
       singleResultBox.classList.remove('hidden');
       batchResultsBox.classList.add('hidden');
 
@@ -1923,6 +1962,12 @@ Thumbs.db
   }
 
   function renderHistory() {
+    const count = state.history ? state.history.length : 0;
+    if (historyCountPill) {
+      historyCountPill.textContent = String(count);
+      historyCountPill.classList.toggle('hidden', count === 0);
+    }
+
     if (!state.history || state.history.length === 0) {
       historyEmpty.classList.remove('hidden');
       historyList.classList.add('hidden');
