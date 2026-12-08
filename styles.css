@@ -3667,6 +3667,304 @@ body.hud-no-glass .radio-pill-group {
   box-shadow: var(--shadow-card);
 }
 
+/* ==========================================================================
+   Enhanced Result Card, Google Sheet Panel & History Polish
+   ========================================================================== */
+.result-card {
+  border-color: rgba(167, 243, 208, 0.85);
+  background: linear-gradient(165deg, rgba(236, 253, 245, 0.88) 0%, rgba(255, 255, 255, 0.82) 32%);
+}
+
+.success-icon-badge {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+    0 8px 18px -4px rgba(16, 185, 129, 0.45);
+}
+
+.batch-results-box {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.batch-link-item {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 10px;
+  padding: 8px 10px;
+  gap: 9px;
+}
+
+.batch-link-index {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #e0e7ff, #dbeafe);
+  color: #3730a3;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.batch-link-url {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Google Sheet Result Panel Polish */
+.gsheet-result-box {
+  background: linear-gradient(155deg, rgba(236, 253, 245, 0.82) 0%, rgba(240, 253, 250, 0.72) 100%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(167, 243, 208, 0.9);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    0 8px 22px -10px rgba(16, 185, 129, 0.22);
+}
+
+.gsheet-logo-badge {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
+    0 5px 12px -3px rgba(16, 185, 129, 0.42);
+}
+
+.badge-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+.gsheet-mini-preview-wrap {
+  border: 1px solid rgba(167, 243, 208, 0.9);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.gsheet-mini-table thead th {
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 0.74rem;
+  padding: 6px 10px;
+}
+
+.gsheet-mini-table tbody tr:hover td {
+  background: #f0fdf4;
+}
+
+.gsheet-mini-table tbody td {
+  padding: 6px 10px;
+}
+
+.gsheet-mini-table tbody td a {
+  text-decoration: none;
+  font-weight: 500;
+}
+.gsheet-mini-table tbody td a:hover {
+  text-decoration: underline;
+}
+
+.gsheet-created-box {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #86efac;
+  border-radius: 12px;
+  padding: 11px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 6px 18px -8px rgba(16, 185, 129, 0.2);
+}
+
+/* Demote "Tạo lại Google Sheet mới" to clean Liquid Glass secondary button once created */
+.btn-gsheet-primary.btn-gsheet-subtle {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(236, 253, 245, 0.85) 100%);
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    0 3px 10px -4px rgba(16, 185, 129, 0.18);
+  font-size: 0.8rem;
+  padding: 8px 12px;
+}
+.btn-gsheet-primary.btn-gsheet-subtle::before {
+  display: none;
+}
+.btn-gsheet-primary.btn-gsheet-subtle:hover:not(:disabled) {
+  background: #dcfce7;
+  border-color: #6ee7b7;
+  color: #064e3b;
+}
+
+/* Submission Message Textarea Polish */
+.template-textarea {
+  min-height: 158px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(203, 213, 225, 0.9);
+  line-height: 1.62;
+  font-size: 0.81rem;
+}
+
+/* History Filter Pills & Redesigned History Cards */
+.history-filter-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(226, 232, 240, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  padding: 3px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.history-filter-pill {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.history-filter-pill:hover {
+  color: var(--text-main);
+}
+.history-filter-pill.active {
+  background: #ffffff;
+  color: var(--primary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 6px rgba(15, 23, 42, 0.09);
+}
+
+.history-empty-filter {
+  text-align: center;
+  padding: 18px 12px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  background: rgba(248, 250, 252, 0.7);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.history-item {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 3px 10px -4px rgba(15, 23, 42, 0.06);
+  padding: 10px 12px;
+  border-radius: 13px;
+}
+.history-item:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: #c7d2fe;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -8px rgba(79, 70, 229, 0.16);
+}
+.history-item-sheet {
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.85) 0%, rgba(255, 255, 255, 0.85) 60%);
+  border-color: rgba(167, 243, 208, 0.85);
+}
+.history-item-sheet:hover {
+  border-color: #6ee7b7;
+  box-shadow: 0 8px 18px -8px rgba(16, 185, 129, 0.22);
+}
+
+.history-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.history-type-badge {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex-shrink: 0;
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
+}
+.history-type-badge svg {
+  width: 16px;
+  height: 16px;
+}
+.history-type-badge.type-sheet {
+  background: linear-gradient(135deg, #10b981, #14b8a6);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    0 4px 10px -2px rgba(16, 185, 129, 0.38);
+}
+.history-type-badge.type-git {
+  background: linear-gradient(135deg, #6366f1, #0ea5e9);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    0 4px 10px -2px rgba(59, 130, 246, 0.36);
+}
+
+.history-meta-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-dim);
+}
+
+.history-meta-link {
+  font-weight: 600;
+  text-decoration: none;
+  transition: var(--transition);
+}
+.history-meta-link:hover {
+  text-decoration: underline;
+}
+.history-meta-link.link-sheet {
+  color: #059669;
+}
+.history-meta-link.link-git {
+  color: #0284c7;
+}
+
+.btn-xs.is-copied {
+  background: linear-gradient(135deg, #10b981, #14b8a6) !important;
+  border-color: #10b981 !important;
+  color: #ffffff !important;
+}
+
 .hidden {
   display: none !important;
 }

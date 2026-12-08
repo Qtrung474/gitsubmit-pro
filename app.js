@@ -835,6 +835,7 @@ git push -u origin main`;
 
     gsheetCreatedBox.classList.add('hidden');
     gsheetResultError.classList.add('hidden');
+    if (btnCreateGsheet) btnCreateGsheet.classList.remove('btn-gsheet-subtle');
     gsheetResultBadge.className = 'gsheet-badge gsheet-badge-idle';
     gsheetResultBadge.textContent = gsheetClient.isConfigured() ? 'Sẵn sàng tự tạo' : 'Chưa kết nối tự động';
     gsheetStatusSubtext.textContent = `Bảng gồm ${rows.length} bài (Bài | Link GitHub), căn giữa, kẻ khung đen`;
@@ -897,18 +898,19 @@ git push -u origin main`;
       btnOpenGsheet.href = result.url;
       gsheetCreatedBox.classList.remove('hidden');
 
-      const permBadgeText = permission === 'EDIT' ? '✅ Ai có link đều sửa' : '✅ Đã mở quyền xem';
+      const permBadgeText = permission === 'EDIT' ? 'Ai có link đều sửa' : 'Đã mở quyền xem';
       gsheetResultBadge.className = 'gsheet-badge gsheet-badge-done';
-      gsheetResultBadge.textContent = permBadgeText;
-      gsheetStatusSubtext.textContent = `Đã tạo file "${result.title || title}" trên Google Drive của bạn!`;
-      btnCreateGsheetText.textContent = 'Tạo Lại Google Sheet Mới';
+      gsheetResultBadge.innerHTML = `<span class="badge-live-dot"></span>${permBadgeText}`;
+      gsheetStatusSubtext.textContent = `Đã tạo "${result.title || title}" trên Google Drive`;
+      btnCreateGsheetText.textContent = 'Tạo lại Google Sheet mới';
+      if (btnCreateGsheet) btnCreateGsheet.classList.add('btn-gsheet-subtle');
 
       appendSheetLinkToSubmissionMessage(result.url, result.title || title);
 
       // Lưu Google Sheet vào đầu lịch sử để copy lại bất cứ lúc nào
       saveToHistory({
         id: 'sheet_' + Date.now().toString(),
-        repoName: `📊 Google Sheet: ${result.title || title}`,
+        repoName: `Google Sheet: ${result.title || title}`,
         repoUrl: result.url,
         sheetUrl: result.url,
         subject: inputSubjectName.value.trim() || 'IT206',
@@ -1953,17 +1955,26 @@ Thumbs.db
 
     submissionMessagePreview.value = teacherMsg;
 
-    // Render individual link rows (identical to user screenshot)
-    links.forEach(l => {
+    // Render individual link rows with numbered badge & copy feedback
+    links.forEach((l, idx) => {
       const row = document.createElement('div');
       row.className = 'batch-link-item';
       row.innerHTML = `
-        <a href="${l.webUrl}" target="_blank" class="batch-link-url">${l.gitUrl}</a>
+        <span class="batch-link-index">${idx + 1}</span>
+        <a href="${l.webUrl}" target="_blank" rel="noopener" class="batch-link-url" title="${l.gitUrl}">${l.gitUrl}</a>
         <button type="button" class="btn-xs btn-copy-single-git" data-url="${l.gitUrl}">Copy</button>
       `;
 
-      row.querySelector('.btn-copy-single-git').addEventListener('click', (e) => {
+      const copyBtn = row.querySelector('.btn-copy-single-git');
+      copyBtn.addEventListener('click', () => {
         navigator.clipboard.writeText(l.gitUrl).then(() => {
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = '✓ Đã copy';
+          copyBtn.classList.add('is-copied');
+          setTimeout(() => {
+            copyBtn.textContent = orig;
+            copyBtn.classList.remove('is-copied');
+          }, 1400);
           showToast(`Đã sao chép link: ${l.name}`, 'success');
         });
       });
@@ -2152,6 +2163,18 @@ Thumbs.db
   });
 
   // --- History Management ---
+  let currentHistoryFilter = 'all';
+  const historyFilterBar = document.getElementById('history-filter-bar');
+  const historyFilterPills = document.querySelectorAll('.history-filter-pill');
+
+  historyFilterPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      currentHistoryFilter = pill.dataset.filter || 'all';
+      historyFilterPills.forEach(p => p.classList.toggle('active', p === pill));
+      renderHistory();
+    });
+  });
+
   function saveToHistory(entry) {
     state.history.unshift(entry);
     if (state.history.length > 50) state.history.pop();
@@ -2166,39 +2189,79 @@ Thumbs.db
       historyCountPill.classList.toggle('hidden', count === 0);
     }
 
+    if (historyFilterBar) {
+      historyFilterBar.classList.toggle('hidden', count === 0);
+    }
+
     if (!state.history || state.history.length === 0) {
       historyEmpty.classList.remove('hidden');
       historyList.classList.add('hidden');
       return;
     }
 
+    const filtered = state.history.filter(item => {
+      const isSheet = Boolean(item.sheetUrl);
+      if (currentHistoryFilter === 'sheet') return isSheet;
+      if (currentHistoryFilter === 'git') return !isSheet;
+      return true;
+    });
+
     historyEmpty.classList.add('hidden');
     historyList.classList.remove('hidden');
     historyList.innerHTML = '';
 
-    state.history.forEach(item => {
+    if (filtered.length === 0) {
+      const emptyFilter = document.createElement('div');
+      emptyFilter.className = 'history-empty-filter';
+      emptyFilter.textContent = currentHistoryFilter === 'sheet'
+        ? 'Chưa có Google Sheet nào trong lịch sử.'
+        : 'Chưa có Repository GitHub nào trong lịch sử.';
+      historyList.appendChild(emptyFilter);
+      return;
+    }
+
+    const sheetIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="9" x2="9" y2="21"></line></svg>';
+    const gitIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><line x1="6" y1="9" x2="6" y2="21"></line></svg>';
+    const clockIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+
+    filtered.forEach(item => {
       const card = document.createElement('div');
-      card.className = 'history-item';
       const isSheetItem = Boolean(item.sheetUrl);
+      card.className = `history-item ${isSheetItem ? 'history-item-sheet' : 'history-item-git'}`;
       const openHref = isSheetItem ? item.sheetUrl : item.repoUrl.replace('.git', '');
-      const copyBtnLabel = isSheetItem ? 'Copy Link Sheet' : 'Copy Link';
+      const cleanTitle = (item.repoName || item.assignment || '').replace(/^📊\s*/, '');
+      const copyBtnLabel = isSheetItem ? 'Copy Sheet' : 'Copy Link';
       const copyBtnClass = isSheetItem ? 'btn-xs btn-history-copy history-sheet-btn' : 'btn-xs btn-history-copy';
+
       card.innerHTML = `
-        <div class="history-item-info">
-          <span class="history-item-title">${item.repoName || item.assignment}</span>
-          <div class="history-item-meta">
-            <span>📅 ${item.date}</span>
-            <span>🔗 <a href="${openHref}" target="_blank" rel="noopener" style="color: ${isSheetItem ? '#059669' : '#0284c7'}; font-weight: 600; text-decoration: none;">${isSheetItem ? 'Mở Google Sheet' : item.repoName}</a></span>
+        <div class="history-item-left">
+          <span class="history-type-badge ${isSheetItem ? 'type-sheet' : 'type-git'}">
+            ${isSheetItem ? sheetIconSvg : gitIconSvg}
+          </span>
+          <div class="history-item-info">
+            <span class="history-item-title" title="${cleanTitle}">${cleanTitle}</span>
+            <div class="history-item-meta">
+              <span class="history-meta-time">${clockIconSvg} ${item.date}</span>
+              <a href="${openHref}" target="_blank" rel="noopener" class="history-meta-link ${isSheetItem ? 'link-sheet' : 'link-git'}">${isSheetItem ? 'Mở Sheet ↗' : 'Mở Repo ↗'}</a>
+            </div>
           </div>
         </div>
         <div class="history-item-actions">
-          <button class="${copyBtnClass}" data-url="${item.repoUrl}" title="${isSheetItem ? 'Copy Link Google Sheet' : 'Copy Link .git'}">${copyBtnLabel}</button>
+          <button type="button" class="${copyBtnClass}" data-url="${item.repoUrl}" title="${isSheetItem ? 'Copy Link Google Sheet' : 'Copy Link .git'}">${copyBtnLabel}</button>
         </div>
       `;
 
-      card.querySelector('.btn-history-copy').addEventListener('click', () => {
+      const copyBtn = card.querySelector('.btn-history-copy');
+      copyBtn.addEventListener('click', () => {
         navigator.clipboard.writeText(item.repoUrl).then(() => {
-          showToast(isSheetItem ? `Đã sao chép link Google Sheet!` : `Đã sao chép link ${item.repoName}`, 'success');
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = '✓ Đã copy';
+          copyBtn.classList.add('is-copied');
+          setTimeout(() => {
+            copyBtn.textContent = orig;
+            copyBtn.classList.remove('is-copied');
+          }, 1400);
+          showToast(isSheetItem ? 'Đã sao chép link Google Sheet!' : `Đã sao chép link ${cleanTitle}`, 'success');
         });
       });
 

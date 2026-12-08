@@ -490,7 +490,7 @@
                 Copy tin nhắn
               </button>
             </div>
-            <textarea id="submission-message-preview" class="template-textarea" rows="5" readonly></textarea>
+            <textarea id="submission-message-preview" class="template-textarea" rows="7" readonly></textarea>
           </div>
         </div>
 
@@ -505,6 +505,12 @@
               <span id="history-count-badge" class="count-pill hidden">0</span>
             </div>
             <button id="btn-clear-history" class="btn-text-danger" title="Xóa lịch sử">Xóa tất cả</button>
+          </div>
+
+          <div id="history-filter-bar" class="history-filter-bar hidden" role="tablist" aria-label="Lọc lịch sử">
+            <button type="button" class="history-filter-pill active" data-filter="all">Tất cả</button>
+            <button type="button" class="history-filter-pill" data-filter="sheet">Google Sheet</button>
+            <button type="button" class="history-filter-pill" data-filter="git">GitHub Repo</button>
           </div>
 
           <div id="history-empty" class="history-empty">
