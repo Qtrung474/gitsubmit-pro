@@ -151,55 +151,46 @@ body.bg-sakura .bg-pattern-layer {
   background-image: radial-gradient(rgba(219, 39, 119, 0.12) 1px, transparent 1px);
 }
 
-/* Soft Drifting Luminous Orbs */
+/* Soft Static Luminous Orbs (Zero continuous GPU blur/animation load) */
 .background-glow {
   position: fixed;
   border-radius: 50%;
-  filter: blur(100px);
   z-index: -2;
   pointer-events: none;
-  animation: aurora-drift 16s ease-in-out infinite alternate;
 }
 .glow-1 {
-  width: 520px;
-  height: 520px;
-  top: -120px;
-  left: 4%;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.24), transparent 70%);
+  width: 680px;
+  height: 680px;
+  top: -180px;
+  left: -4%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, rgba(99, 102, 241, 0.08) 38%, transparent 70%);
 }
 .glow-2 {
-  width: 560px;
-  height: 560px;
-  bottom: -160px;
-  right: 4%;
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.24), transparent 70%);
-  animation-delay: -6s;
+  width: 720px;
+  height: 720px;
+  bottom: -220px;
+  right: -4%;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.2) 0%, rgba(14, 165, 233, 0.08) 38%, transparent 70%);
 }
 .glow-3 {
-  width: 420px;
-  height: 420px;
-  top: 32%;
-  right: 30%;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.18), transparent 70%);
-  animation-delay: -11s;
+  width: 560px;
+  height: 560px;
+  top: 26%;
+  right: 24%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0.05) 40%, transparent 70%);
 }
 
 body.bg-sakura .glow-1 {
-  background: radial-gradient(circle, rgba(244, 114, 182, 0.28), transparent 70%);
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.24) 0%, rgba(244, 114, 182, 0.09) 38%, transparent 70%);
 }
 body.bg-sakura .glow-2 {
-  background: radial-gradient(circle, rgba(192, 132, 252, 0.28), transparent 70%);
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.24) 0%, rgba(192, 132, 252, 0.09) 38%, transparent 70%);
 }
 body.bg-sakura .glow-3 {
-  background: radial-gradient(circle, rgba(251, 146, 60, 0.2), transparent 70%);
+  background: radial-gradient(circle, rgba(251, 146, 60, 0.16) 0%, rgba(251, 146, 60, 0.06) 40%, transparent 70%);
 }
 body.bg-minimal .background-glow {
   opacity: 0.45;
-}
-
-@keyframes aurora-drift {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(28px, 18px) scale(1.06); }
 }
 
 /* Header Appearance Button & HUD Modal Styles */
@@ -1906,18 +1897,16 @@ textarea::placeholder {
 .btn-shine {
   position: absolute;
   top: 0;
-  left: -100%;
-  width: 45%;
+  left: 0;
+  width: 48%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transform: skewX(-20deg);
-  animation: shine 4.5s infinite;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+  transform: translate3d(-160%, 0, 0) skewX(-20deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
-
-@keyframes shine {
-  0% { left: -100%; }
-  25% { left: 150%; }
-  100% { left: 150%; }
+.btn-magic-submit:hover:not(:disabled) .btn-shine {
+  transform: translate3d(320%, 0, 0) skewX(-20deg);
 }
 
 /* Progress Panel */
@@ -2284,9 +2273,7 @@ textarea::placeholder {
   padding: 0 11px;
   font-size: 0.81rem;
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(167, 243, 208, 0.9);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
@@ -3347,11 +3334,11 @@ textarea::placeholder {
    Specular glass rims, elastic droplet toggles, refractive segmented pills
    ========================================================================== */
 
-/* 1. Liquid Glass Floating Surfaces (Header, Cards, Modals, Toasts) */
+/* 1. Liquid Glass Floating Surfaces (Header, Cards, Modals, Toasts) — GPU Optimized */
 .app-header {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.62) 100%);
-  backdrop-filter: blur(26px) saturate(195%);
-  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.68) 100%);
+  backdrop-filter: blur(14px) saturate(155%);
+  -webkit-backdrop-filter: blur(14px) saturate(155%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow:
     inset 0 -1px 0 rgba(15, 23, 42, 0.05),
@@ -3359,9 +3346,9 @@ textarea::placeholder {
 }
 
 .card {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.68) 100%);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.72) 100%);
+  backdrop-filter: blur(12px) saturate(155%);
+  -webkit-backdrop-filter: blur(12px) saturate(155%);
   border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
@@ -3371,19 +3358,17 @@ textarea::placeholder {
 }
 
 .modal-container {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.84) 100%);
-  backdrop-filter: blur(28px) saturate(200%);
-  -webkit-backdrop-filter: blur(28px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
     0 28px 64px -14px rgba(15, 23, 42, 0.28);
 }
 
 .toast {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.68) 100%);
-  backdrop-filter: blur(24px) saturate(200%);
-  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.76) 100%);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
@@ -3399,10 +3384,8 @@ textarea::placeholder {
 }
 
 .toggle-slider {
-  background: linear-gradient(180deg, rgba(148, 163, 184, 0.38) 0%, rgba(203, 213, 225, 0.52) 100%);
-  backdrop-filter: blur(12px) saturate(160%);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: linear-gradient(180deg, rgba(148, 163, 184, 0.42) 0%, rgba(203, 213, 225, 0.58) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
   box-shadow:
     inset 0 2px 5px rgba(15, 23, 42, 0.14),
     inset 0 -1px 1px rgba(255, 255, 255, 0.65),
@@ -3434,8 +3417,7 @@ textarea::placeholder {
 /* Signature iPhone Liquid Glass stretch on press */
 .toggle-switch:active .toggle-slider::before {
   width: 31px;
-  background: radial-gradient(circle at 40% 30%, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.55) 100%);
-  backdrop-filter: blur(8px);
+  background: radial-gradient(circle at 40% 30%, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.62) 100%);
 }
 .toggle-switch:active input:checked + .toggle-slider::before {
   transform: translateX(13px);
@@ -3465,15 +3447,13 @@ textarea::placeholder {
 
 /* 3. Liquid Glass Mode Switcher & Public/Private Segmented Controls */
 .mode-tabs {
-  background: linear-gradient(180deg, rgba(226, 232, 240, 0.52) 0%, rgba(241, 245, 249, 0.65) 100%);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0.6) 0%, rgba(241, 245, 249, 0.76) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 15px;
   padding: 5px;
   box-shadow:
     inset 0 1.5px 4px rgba(15, 23, 42, 0.08),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.85),
     0 4px 12px -4px rgba(15, 23, 42, 0.06);
 }
 
@@ -3491,9 +3471,7 @@ textarea::placeholder {
   transform: scale(0.97);
 }
 .mode-tab.active {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.88) 0%, rgba(59, 130, 246, 0.9) 55%, rgba(14, 165, 233, 0.88) 100%);
-  backdrop-filter: blur(16px) saturate(190%);
-  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.9) 0%, rgba(59, 130, 246, 0.92) 55%, rgba(14, 165, 233, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.52);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.62),
@@ -3509,15 +3487,13 @@ textarea::placeholder {
 }
 
 .radio-pill-group {
-  background: linear-gradient(180deg, rgba(226, 232, 240, 0.52) 0%, rgba(241, 245, 249, 0.66) 100%);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0.6) 0%, rgba(241, 245, 249, 0.76) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 12px;
   padding: 3px;
   box-shadow:
     inset 0 1.5px 4px rgba(15, 23, 42, 0.08),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.82);
+    inset 0 -1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .radio-pill .pill-content {
@@ -3562,8 +3538,6 @@ textarea::placeholder {
 .user-badge {
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(18px) saturate(190%);
-  -webkit-backdrop-filter: blur(18px) saturate(190%);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
     inset 0 -1px 2px rgba(15, 23, 42, 0.05),
@@ -3574,20 +3548,20 @@ textarea::placeholder {
 }
 
 .btn-secondary {
-  background: linear-gradient(135deg, rgba(238, 242, 255, 0.78) 0%, rgba(224, 242, 254, 0.74) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, rgba(238, 242, 255, 0.88) 0%, rgba(224, 242, 254, 0.84) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
 }
 .btn-secondary.btn-gsheet-header {
-  background: linear-gradient(135deg, rgba(236, 253, 245, 0.82) 0%, rgba(209, 250, 229, 0.76) 100%);
-  border: 1px solid rgba(167, 243, 208, 0.85);
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.9) 0%, rgba(209, 250, 229, 0.84) 100%);
+  border: 1px solid rgba(167, 243, 208, 0.88);
 }
 .btn-secondary.btn-appearance-header {
-  background: linear-gradient(135deg, rgba(245, 243, 255, 0.82) 0%, rgba(253, 242, 248, 0.78) 100%);
-  border: 1px solid rgba(221, 214, 254, 0.88);
+  background: linear-gradient(135deg, rgba(245, 243, 255, 0.9) 0%, rgba(253, 242, 248, 0.86) 100%);
+  border: 1px solid rgba(221, 214, 254, 0.9);
 }
 .user-badge {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 250, 252, 0.72) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.82) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
 }
 
 /* Liquid Glass Glossy Buttons (Primary, Picker, Google Sheet, Copy, Open) */
@@ -3622,9 +3596,7 @@ textarea::placeholder {
 }
 
 .btn-magic-submit {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.92) 0%, rgba(59, 130, 246, 0.92) 52%, rgba(6, 182, 212, 0.9) 100%);
-  backdrop-filter: blur(16px) saturate(190%);
-  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.94) 0%, rgba(59, 130, 246, 0.94) 52%, rgba(6, 182, 212, 0.92) 100%);
   border: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow:
     inset 0 1.5px 1.5px rgba(255, 255, 255, 0.62),
@@ -3667,8 +3639,6 @@ textarea::placeholder {
 .btn-picker-secondary,
 .btn-open,
 .btn-xs {
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
     inset 0 -1px 2px rgba(15, 23, 42, 0.05),
@@ -3677,34 +3647,30 @@ textarea::placeholder {
 
 /* Liquid Glass Switch Rows & Preset Pills */
 .switch-row {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(248, 250, 252, 0.6) 100%);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(248, 250, 252, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
     0 4px 14px -6px rgba(15, 23, 42, 0.08);
 }
 
 .switch-row-featured {
-  background: linear-gradient(135deg, rgba(236, 253, 245, 0.82) 0%, rgba(209, 250, 229, 0.58) 100%);
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.88) 0%, rgba(209, 250, 229, 0.68) 100%);
   border-color: rgba(167, 243, 208, 0.88);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
     0 6px 18px -8px rgba(16, 185, 129, 0.22);
 }
 
 .switch-row-featured.is-disabled {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(241, 245, 249, 0.58) 100%);
-  border-color: rgba(255, 255, 255, 0.82);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(241, 245, 249, 0.68) 100%);
+  border-color: rgba(255, 255, 255, 0.85);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
     0 4px 12px -6px rgba(15, 23, 42, 0.07);
 }
 
 .preset-pill {
-  backdrop-filter: blur(12px) saturate(170%);
-  -webkit-backdrop-filter: blur(12px) saturate(170%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 .preset-pill.active {
@@ -3757,9 +3723,7 @@ body.hud-no-glass .btn-history-copy {
 }
 
 .batch-results-box {
-  background: rgba(255, 255, 255, 0.68);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.78);
   border: 1px solid rgba(226, 232, 240, 0.88);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
@@ -3830,9 +3794,7 @@ body.hud-no-glass .btn-history-copy {
 
 /* Google Sheet Result Panel Polish */
 .gsheet-result-box {
-  background: linear-gradient(155deg, rgba(236, 253, 245, 0.82) 0%, rgba(240, 253, 250, 0.72) 100%);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  background: linear-gradient(155deg, rgba(236, 253, 245, 0.88) 0%, rgba(240, 253, 250, 0.8) 100%);
   border: 1px solid rgba(167, 243, 208, 0.9);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
@@ -3934,9 +3896,7 @@ body.hud-no-glass .btn-history-copy {
 
 /* History Filter Pills & Liquid Glass History Cards */
 .history-card .count-pill {
-  background: linear-gradient(135deg, rgba(238, 242, 255, 0.88) 0%, rgba(224, 242, 254, 0.82) 100%);
-  backdrop-filter: blur(12px) saturate(180%);
-  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  background: linear-gradient(135deg, rgba(238, 242, 255, 0.94) 0%, rgba(224, 242, 254, 0.88) 100%);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
@@ -3955,9 +3915,7 @@ body.hud-no-glass .btn-history-copy {
     color 0.2s ease;
 }
 .history-card .btn-text-danger:hover {
-  background: linear-gradient(135deg, rgba(254, 242, 242, 0.86) 0%, rgba(254, 226, 226, 0.72) 100%);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  background: linear-gradient(135deg, rgba(254, 242, 242, 0.92) 0%, rgba(254, 226, 226, 0.84) 100%);
   border-color: rgba(254, 202, 202, 0.9);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.9),
@@ -3972,10 +3930,8 @@ body.hud-no-glass .btn-history-copy {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  background: linear-gradient(180deg, rgba(226, 232, 240, 0.54) 0%, rgba(241, 245, 249, 0.7) 100%);
-  backdrop-filter: blur(20px) saturate(190%);
-  -webkit-backdrop-filter: blur(20px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.86);
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0.62) 0%, rgba(241, 245, 249, 0.8) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   padding: 4px;
   border-radius: 13px;
   margin-bottom: 14px;
@@ -4015,9 +3971,7 @@ body.hud-no-glass .btn-history-copy {
   padding: 18px 12px;
   font-size: 0.78rem;
   color: var(--text-dim);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.68) 0%, rgba(248, 250, 252, 0.56) 100%);
-  backdrop-filter: blur(14px) saturate(170%);
-  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(248, 250, 252, 0.68) 100%);
   border: 1px dashed rgba(148, 163, 184, 0.5);
   border-radius: 13px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -4345,7 +4299,6 @@ body.hud-no-glass .btn-history-copy {
   border-radius: 11px;
   pointer-events: none;
   z-index: 0;
-  will-change: transform, width;
   transition:
     transform 0.42s cubic-bezier(0.22, 1.2, 0.36, 1),
     width 0.36s cubic-bezier(0.22, 1.12, 0.36, 1),
@@ -4433,9 +4386,7 @@ body.hud-no-glass .btn-history-copy {
   top: 4px;
   bottom: 4px;
   border-radius: 9px;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.9) 0%, rgba(59, 130, 246, 0.92) 55%, rgba(14, 165, 233, 0.88) 100%);
-  backdrop-filter: blur(16px) saturate(195%);
-  -webkit-backdrop-filter: blur(16px) saturate(195%);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.92) 0%, rgba(59, 130, 246, 0.94) 55%, rgba(14, 165, 233, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.54);
   box-shadow:
     inset 0 1.5px 1.2px rgba(255, 255, 255, 0.68),
@@ -4443,7 +4394,7 @@ body.hud-no-glass .btn-history-copy {
     0 6px 16px -4px rgba(59, 130, 246, 0.46);
 }
 .history-glider.is-sheet {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.92) 0%, rgba(20, 184, 166, 0.92) 100%);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.94) 0%, rgba(20, 184, 166, 0.94) 100%);
   border-color: rgba(209, 250, 229, 0.65);
   box-shadow:
     inset 0 1.5px 1.2px rgba(255, 255, 255, 0.66),
@@ -4451,7 +4402,7 @@ body.hud-no-glass .btn-history-copy {
     0 6px 16px -4px rgba(16, 185, 129, 0.48);
 }
 .history-glider.is-git {
-  background: linear-gradient(135deg, rgba(79, 70, 229, 0.92) 0%, rgba(124, 58, 237, 0.9) 100%);
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.94) 0%, rgba(124, 58, 237, 0.92) 100%);
   border-color: rgba(221, 214, 254, 0.62);
   box-shadow:
     inset 0 1.5px 1.2px rgba(255, 255, 255, 0.66),
@@ -4478,9 +4429,7 @@ body.hud-no-glass .btn-history-copy {
   height: 38px;
   padding: 3px;
   border-radius: 11px;
-  background: linear-gradient(180deg, rgba(209, 250, 229, 0.56) 0%, rgba(255, 255, 255, 0.72) 100%);
-  backdrop-filter: blur(18px) saturate(185%);
-  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  background: linear-gradient(180deg, rgba(209, 250, 229, 0.62) 0%, rgba(255, 255, 255, 0.8) 100%);
   border: 1px solid rgba(167, 243, 208, 0.9);
   box-shadow:
     inset 0 1.5px 3px rgba(4, 120, 87, 0.08),
@@ -4493,8 +4442,6 @@ body.hud-no-glass .btn-history-copy {
   bottom: 3px;
   border-radius: 8px;
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.94) 0%, rgba(20, 184, 166, 0.94) 100%);
-  backdrop-filter: blur(14px) saturate(190%);
-  -webkit-backdrop-filter: blur(14px) saturate(190%);
   border: 1px solid rgba(255, 255, 255, 0.55);
   box-shadow:
     inset 0 1.5px 1.2px rgba(255, 255, 255, 0.68),
@@ -4549,7 +4496,6 @@ body.hud-no-glass .btn-history-copy {
 
 /* 2. Silky Smooth iOS 26 Toggle Switch Physics (Zero Jump on Release) */
 .toggle-slider::before {
-  will-change: transform, width;
   transition:
     transform 0.4s cubic-bezier(0.28, 1.32, 0.42, 1),
     width 0.24s cubic-bezier(0.25, 1, 0.5, 1),
@@ -4578,7 +4524,6 @@ body.hud-no-glass .btn-history-copy {
   animation: none !important;
   opacity: 0;
   transform: translate3d(0, 14px, 0) scale(0.95);
-  will-change: transform, opacity;
   transition:
     transform 0.34s cubic-bezier(0.22, 1.15, 0.36, 1),
     opacity 0.22s ease;
@@ -4603,14 +4548,11 @@ details[open]::details-content {
   opacity: 1;
 }
 
-/* 5. Smooth GPU-Composited Ambient Glows (No Frame Drops) */
+/* 5. Display Comfort Saturation Target (Zero full-screen backdrop-filter readback) */
+.app-header,
+.app-main,
 .background-glow {
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-}
-@keyframes aurora-drift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(24px, 16px, 0) scale(1.05); }
+  filter: var(--ui-sat-filter, none);
 }
 
 /* 6. Crisp Micro-Interaction Springs for Pills & Cards */
@@ -4762,7 +4704,7 @@ details[open]::details-content {
   z-index: 99999;
   mix-blend-mode: multiply;
   background-color: transparent;
-  transition: background-color 0.2s ease, backdrop-filter 0.2s ease;
+  transition: background-color 0.18s ease;
 }
 
 .comfort-presets-grid {

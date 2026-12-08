@@ -633,6 +633,12 @@ git push -u origin main`;
         btn.classList.toggle('active', isMatch);
       });
 
+      const isNeutralSat = saturation === 100;
+      document.documentElement.style.setProperty(
+        '--ui-sat-filter',
+        isNeutralSat ? 'none' : `saturate(${(saturation / 100).toFixed(2)})`
+      );
+
       if (comfortOverlay) {
         const bFactor = brightness / 100;
         const wFactor = warmth / 100;
@@ -641,17 +647,12 @@ git push -u origin main`;
         const b = Math.round(255 * bFactor * (1 - wFactor * 0.38));
 
         const isNeutralColor = brightness === 100 && warmth === 0;
-        const isNeutralSat = saturation === 100;
-
-        if (isNeutralColor && isNeutralSat) {
+        if (isNeutralColor) {
+          comfortOverlay.style.display = 'none';
           comfortOverlay.style.backgroundColor = 'transparent';
-          comfortOverlay.style.backdropFilter = 'none';
-          comfortOverlay.style.webkitBackdropFilter = 'none';
         } else {
-          comfortOverlay.style.backgroundColor = isNeutralColor ? 'rgb(255, 255, 255)' : `rgb(${r}, ${g}, ${b})`;
-          const satFilter = isNeutralSat ? 'none' : `saturate(${(saturation / 100).toFixed(2)})`;
-          comfortOverlay.style.backdropFilter = satFilter;
-          comfortOverlay.style.webkitBackdropFilter = satFilter;
+          comfortOverlay.style.display = 'block';
+          comfortOverlay.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
         }
       }
     }
