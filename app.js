@@ -538,8 +538,24 @@ git push -u origin main`;
     const hudOptCli = document.getElementById('hud-opt-cli');
     const hudOptCompact = document.getElementById('hud-opt-compact');
 
+    const comfortOverlay = document.getElementById('display-comfort-overlay');
+    const hudOptBrightness = document.getElementById('hud-opt-brightness');
+    const hudOptWarmth = document.getElementById('hud-opt-warmth');
+    const hudOptSaturation = document.getElementById('hud-opt-saturation');
+    const hudValBrightness = document.getElementById('hud-val-brightness');
+    const hudValWarmth = document.getElementById('hud-val-warmth');
+    const hudValSaturation = document.getElementById('hud-val-saturation');
+    const comfortPresetBtns = document.querySelectorAll('.comfort-preset-btn');
+
     const workflowGuideCard = document.getElementById('workflow-guide-card');
     const cliHelperCard = document.getElementById('cli-helper-card');
+
+    const comfortPresets = {
+      standard: { brightness: 100, warmth: 0, saturation: 100, label: 'Sáng chuẩn' },
+      soft: { brightness: 92, warmth: 12, saturation: 88, label: 'Dịu nhẹ' },
+      warm: { brightness: 86, warmth: 28, saturation: 82, label: 'Giấy ấm' },
+      night: { brightness: 76, warmth: 40, saturation: 78, label: 'Ban đêm' }
+    };
 
     const defaultHud = {
       bg: 'bg-aurora',
@@ -547,14 +563,29 @@ git push -u origin main`;
       pattern: true,
       guide: true,
       cli: true,
-      compact: false
+      compact: false,
+      brightness: 94,
+      warmth: 8,
+      saturation: 92
     };
+
+    function clampNum(val, min, max, fallback) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return fallback;
+      return Math.max(min, Math.min(max, Math.round(n)));
+    }
 
     function loadHudSettings() {
       try {
         const raw = JSON.parse(localStorage.getItem('gitsubmit_hud_settings') || 'null');
         if (raw && typeof raw === 'object') {
-          return { ...defaultHud, ...raw };
+          return {
+            ...defaultHud,
+            ...raw,
+            brightness: clampNum(raw.brightness, 65, 100, defaultHud.brightness),
+            warmth: clampNum(raw.warmth, 0, 55, defaultHud.warmth),
+            saturation: clampNum(raw.saturation, 65, 105, defaultHud.saturation)
+          };
         }
       } catch (e) {
         // Fallback default
@@ -564,6 +595,66 @@ git push -u origin main`;
     }
 
     let hud = loadHudSettings();
+
+    function syncRangeVisual(inputEl, valEl, value, suffix = '%') {
+      if (inputEl) {
+        inputEl.value = String(value);
+        const min = Number(inputEl.min || 0);
+        const max = Number(inputEl.max || 100);
+        const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
+        inputEl.style.setProperty('--range-pct', `${pct.toFixed(1)}%`);
+      }
+      if (valEl) {
+        valEl.textContent = `${value}${suffix}`;
+      }
+    }
+
+    function applyDisplayComfort() {
+      const brightness = clampNum(hud.brightness, 65, 100, defaultHud.brightness);
+      const warmth = clampNum(hud.warmth, 0, 55, defaultHud.warmth);
+      const saturation = clampNum(hud.saturation, 65, 105, defaultHud.saturation);
+
+      hud.brightness = brightness;
+      hud.warmth = warmth;
+      hud.saturation = saturation;
+
+      syncRangeVisual(hudOptBrightness, hudValBrightness, brightness, '%');
+      syncRangeVisual(hudOptWarmth, hudValWarmth, warmth, '%');
+      syncRangeVisual(hudOptSaturation, hudValSaturation, saturation, '%');
+
+      comfortPresetBtns.forEach(btn => {
+        const p = comfortPresets[btn.dataset.preset];
+        const isMatch = Boolean(
+          p &&
+          p.brightness === brightness &&
+          p.warmth === warmth &&
+          p.saturation === saturation
+        );
+        btn.classList.toggle('active', isMatch);
+      });
+
+      if (comfortOverlay) {
+        const bFactor = brightness / 100;
+        const wFactor = warmth / 100;
+        const r = Math.round(255 * bFactor);
+        const g = Math.round(255 * bFactor * (1 - wFactor * 0.16));
+        const b = Math.round(255 * bFactor * (1 - wFactor * 0.38));
+
+        const isNeutralColor = brightness === 100 && warmth === 0;
+        const isNeutralSat = saturation === 100;
+
+        if (isNeutralColor && isNeutralSat) {
+          comfortOverlay.style.backgroundColor = 'transparent';
+          comfortOverlay.style.backdropFilter = 'none';
+          comfortOverlay.style.webkitBackdropFilter = 'none';
+        } else {
+          comfortOverlay.style.backgroundColor = isNeutralColor ? 'rgb(255, 255, 255)' : `rgb(${r}, ${g}, ${b})`;
+          const satFilter = isNeutralSat ? 'none' : `saturate(${(saturation / 100).toFixed(2)})`;
+          comfortOverlay.style.backdropFilter = satFilter;
+          comfortOverlay.style.webkitBackdropFilter = satFilter;
+        }
+      }
+    }
 
     function applyHud(save = false) {
       const targetBg = validThemes.includes(hud.bg) ? hud.bg : 'bg-aurora';
@@ -585,6 +676,8 @@ git push -u origin main`;
       if (hudOptGuide) hudOptGuide.checked = Boolean(hud.guide);
       if (hudOptCli) hudOptCli.checked = Boolean(hud.cli);
       if (hudOptCompact) hudOptCompact.checked = Boolean(hud.compact);
+
+      applyDisplayComfort();
 
       if (save) {
         localStorage.setItem('gitsubmit_hud_settings', JSON.stringify(hud));
@@ -612,6 +705,31 @@ git push -u origin main`;
         closeAppearance();
       }
     });
+
+    comfortPresetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = comfortPresets[btn.dataset.preset];
+        if (!preset) return;
+        hud.brightness = preset.brightness;
+        hud.warmth = preset.warmth;
+        hud.saturation = preset.saturation;
+        applyHud(true);
+        showToast(`Đã bật chế độ hiển thị: ${preset.label}`, 'info');
+      });
+    });
+
+    if (hudOptBrightness) {
+      hudOptBrightness.addEventListener('input', () => { hud.brightness = Number(hudOptBrightness.value); applyDisplayComfort(); });
+      hudOptBrightness.addEventListener('change', () => applyHud(true));
+    }
+    if (hudOptWarmth) {
+      hudOptWarmth.addEventListener('input', () => { hud.warmth = Number(hudOptWarmth.value); applyDisplayComfort(); });
+      hudOptWarmth.addEventListener('change', () => applyHud(true));
+    }
+    if (hudOptSaturation) {
+      hudOptSaturation.addEventListener('input', () => { hud.saturation = Number(hudOptSaturation.value); applyDisplayComfort(); });
+      hudOptSaturation.addEventListener('change', () => applyHud(true));
+    }
 
     bgCards.forEach(btn => {
       btn.addEventListener('click', () => {

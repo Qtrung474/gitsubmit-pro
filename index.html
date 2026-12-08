@@ -752,6 +752,55 @@ git push -u origin main</code></pre>
 
       <div class="modal-body modal-body-scroll">
         <!-- Wallpaper Picker Grid -->
+        <!-- Display Brightness, Warmth & Anti-Glare Controls -->
+        <div class="appearance-section">
+          <h4 class="appearance-section-title">Độ sáng &amp; Chống chói mắt</h4>
+          <div class="comfort-presets-grid" id="comfort-presets-grid" role="group" aria-label="Chế độ dịu mắt nhanh">
+            <button type="button" class="comfort-preset-btn" data-preset="standard">
+              <span class="comfort-preset-icon">☀️</span>
+              <strong>Sáng chuẩn</strong>
+            </button>
+            <button type="button" class="comfort-preset-btn" data-preset="soft">
+              <span class="comfort-preset-icon">🌤️</span>
+              <strong>Dịu nhẹ</strong>
+            </button>
+            <button type="button" class="comfort-preset-btn" data-preset="warm">
+              <span class="comfort-preset-icon">🌅</span>
+              <strong>Giấy ấm</strong>
+            </button>
+            <button type="button" class="comfort-preset-btn" data-preset="night">
+              <span class="comfort-preset-icon">🌙</span>
+              <strong>Ban đêm</strong>
+            </button>
+          </div>
+
+          <div class="comfort-sliders-card">
+            <div class="comfort-slider-row">
+              <div class="comfort-slider-head">
+                <label for="hud-opt-brightness">Độ sáng màn hình</label>
+                <span id="hud-val-brightness" class="comfort-slider-val">94%</span>
+              </div>
+              <input type="range" id="hud-opt-brightness" class="liquid-range range-brightness" min="65" max="100" step="1" value="94">
+            </div>
+
+            <div class="comfort-slider-row">
+              <div class="comfort-slider-head">
+                <label for="hud-opt-warmth">Lọc ánh sáng xanh (Vàng ấm)</label>
+                <span id="hud-val-warmth" class="comfort-slider-val">8%</span>
+              </div>
+              <input type="range" id="hud-opt-warmth" class="liquid-range range-warmth" min="0" max="55" step="1" value="8">
+            </div>
+
+            <div class="comfort-slider-row">
+              <div class="comfort-slider-head">
+                <label for="hud-opt-saturation">Độ tươi màu (Giảm chói màu)</label>
+                <span id="hud-val-saturation" class="comfort-slider-val">92%</span>
+              </div>
+              <input type="range" id="hud-opt-saturation" class="liquid-range range-saturation" min="65" max="105" step="1" value="92">
+            </div>
+          </div>
+        </div>
+
         <div class="appearance-section">
           <h4 class="appearance-section-title">Hình nền trang web</h4>
           <div class="bg-cards-grid" id="bg-theme-switcher" role="group" aria-label="Chọn hình nền">
@@ -857,6 +906,9 @@ git push -u origin main</code></pre>
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="toast-container"></div>
+
+  <!-- GPU-Composited Display Comfort & Anti-Glare Overlay -->
+  <div id="display-comfort-overlay" class="display-comfort-overlay" aria-hidden="true"></div>
 
   <!-- App Scripts -->
   <script src="github-api.js"></script>
