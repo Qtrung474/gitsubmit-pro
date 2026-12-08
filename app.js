@@ -207,25 +207,67 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- Helper Functions ---
   function showToast(message, type = 'info') {
-    const toast = document.createElement('div');
-    toast.className = `toast toast-${type}`;
-    
-    let iconSvg = '';
-    if (type === 'success') {
-      iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-    } else if (type === 'error') {
-      iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
-    } else {
-      iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
+    // Giữ tối đa 3 thông báo cùng lúc cho gọn màn hình
+    while (toastContainer.children.length >= 3) {
+      toastContainer.firstElementChild.remove();
     }
 
-    toast.innerHTML = `${iconSvg}<span>${message}</span>`;
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+
+    let iconSvg = '';
+    let titleText = 'Thông báo';
+    if (type === 'success') {
+      titleText = 'Thành công';
+      iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    } else if (type === 'error') {
+      titleText = 'Có lỗi xảy ra';
+      iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+    } else {
+      titleText = 'Thông báo';
+      iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
+    }
+
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'toast-icon-badge';
+    iconWrap.innerHTML = iconSvg;
+
+    const bodyWrap = document.createElement('div');
+    bodyWrap.className = 'toast-body';
+    const titleEl = document.createElement('strong');
+    titleEl.className = 'toast-title';
+    titleEl.textContent = titleText;
+    const msgEl = document.createElement('span');
+    msgEl.className = 'toast-message';
+    msgEl.textContent = message;
+    bodyWrap.appendChild(titleEl);
+    bodyWrap.appendChild(msgEl);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'toast-close';
+    closeBtn.setAttribute('aria-label', 'Đóng thông báo');
+    closeBtn.innerHTML = '&times;';
+
+    const progressEl = document.createElement('div');
+    progressEl.className = 'toast-progress';
+
+    toast.appendChild(iconWrap);
+    toast.appendChild(bodyWrap);
+    toast.appendChild(closeBtn);
+    toast.appendChild(progressEl);
     toastContainer.appendChild(toast);
 
-    setTimeout(() => {
+    const dismiss = () => {
+      if (toast.dataset.closing) return;
+      toast.dataset.closing = '1';
       toast.classList.add('toast-hide');
-      setTimeout(() => toast.remove(), 300);
-    }, 3500);
+      setTimeout(() => toast.remove(), 260);
+    };
+
+    closeBtn.addEventListener('click', dismiss);
+    const timer = setTimeout(dismiss, 3600);
+    closeBtn.addEventListener('click', () => clearTimeout(timer));
   }
 
   function formatBytes(bytes) {
