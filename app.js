@@ -2633,6 +2633,93 @@ Thumbs.db
     });
   });
 
+  // --- Silky 120fps Momentum Wheel Scroll & Soft Edge Fades for History List ---
+  let historyScrollTarget = 0;
+  let historyScrollCurrent = 0;
+  let historyScrollRaf = null;
+  let historyScrollLastTs = 0;
+  let isHistoryInertiaActive = false;
+
+  function updateHistoryScrollFades() {
+    if (!historyList) return;
+    const maxScroll = Math.max(0, historyList.scrollHeight - historyList.clientHeight);
+    if (maxScroll <= 2) {
+      historyList.classList.remove('has-fade-top', 'has-fade-bottom');
+      return;
+    }
+    historyList.classList.toggle('has-fade-top', historyList.scrollTop > 6);
+    historyList.classList.toggle('has-fade-bottom', historyList.scrollTop < maxScroll - 6);
+  }
+
+  function stopHistoryInertia() {
+    if (historyScrollRaf) {
+      cancelAnimationFrame(historyScrollRaf);
+      historyScrollRaf = null;
+    }
+    isHistoryInertiaActive = false;
+  }
+
+  if (historyList) {
+    historyList.addEventListener('scroll', () => {
+      if (!isHistoryInertiaActive) {
+        historyScrollCurrent = historyList.scrollTop;
+        historyScrollTarget = historyList.scrollTop;
+      }
+      updateHistoryScrollFades();
+    }, { passive: true });
+
+    historyList.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      const maxScroll = historyList.scrollHeight - historyList.clientHeight;
+      if (maxScroll <= 1) return;
+
+      // Normalize delta across mouse wheel / line mode / page mode
+      let delta = e.deltaY;
+      if (e.deltaMode === 1) delta *= 32;
+      else if (e.deltaMode === 2) delta *= historyList.clientHeight;
+
+      const atTop = historyList.scrollTop <= 0 && historyScrollTarget <= 0 && delta < 0;
+      const atBottom = historyList.scrollTop >= maxScroll - 1 && historyScrollTarget >= maxScroll - 1 && delta > 0;
+      if (atTop || atBottom) return;
+
+      e.preventDefault();
+
+      if (!isHistoryInertiaActive) {
+        historyScrollCurrent = historyList.scrollTop;
+        historyScrollTarget = historyList.scrollTop;
+      }
+
+      historyScrollTarget = Math.max(0, Math.min(maxScroll, historyScrollTarget + delta * 0.92));
+
+      if (!isHistoryInertiaActive) {
+        isHistoryInertiaActive = true;
+        historyScrollLastTs = performance.now();
+
+        const step = (now) => {
+          const dt = Math.min(0.05, Math.max(0.001, (now - historyScrollLastTs) / 1000));
+          historyScrollLastTs = now;
+          const ease = 1 - Math.exp(-15 * dt);
+          const diff = historyScrollTarget - historyScrollCurrent;
+
+          if (Math.abs(diff) < 0.35) {
+            historyScrollCurrent = historyScrollTarget;
+            historyList.scrollTop = historyScrollTarget;
+            updateHistoryScrollFades();
+            stopHistoryInertia();
+            return;
+          }
+
+          historyScrollCurrent += diff * ease;
+          historyList.scrollTop = historyScrollCurrent;
+          updateHistoryScrollFades();
+          historyScrollRaf = requestAnimationFrame(step);
+        };
+
+        historyScrollRaf = requestAnimationFrame(step);
+      }
+    }, { passive: false });
+  }
+
   function saveToHistory(entry) {
     state.history.unshift(entry);
     if (state.history.length > 50) state.history.pop();
@@ -2641,6 +2728,13 @@ Thumbs.db
   }
 
   function renderHistory({ skipGliderSync = false } = {}) {
+    stopHistoryInertia();
+    if (historyList) {
+      historyList.scrollTop = 0;
+      historyScrollCurrent = 0;
+      historyScrollTarget = 0;
+    }
+
     const count = state.history ? state.history.length : 0;
     if (historyCountPill) {
       historyCountPill.textContent = String(count);
@@ -2657,6 +2751,7 @@ Thumbs.db
     if (!state.history || state.history.length === 0) {
       historyEmpty.classList.remove('hidden');
       historyList.classList.add('hidden');
+      updateHistoryScrollFades();
       return;
     }
 
@@ -2678,6 +2773,7 @@ Thumbs.db
         ? 'Chưa có Google Sheet nào trong lịch sử.'
         : 'Chưa có Repository GitHub nào trong lịch sử.';
       historyList.appendChild(emptyFilter);
+      updateHistoryScrollFades();
       return;
     }
 
@@ -2688,10 +2784,13 @@ Thumbs.db
     const checkIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
     const externalIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>';
 
-    filtered.forEach(item => {
+    filtered.forEach((item, idx) => {
       const card = document.createElement('div');
       const isSheetItem = Boolean(item.sheetUrl);
       card.className = `history-item ${isSheetItem ? 'history-item-sheet' : 'history-item-git'}`;
+      if (idx < 7) {
+        card.style.animationDelay = `${idx * 24}ms`;
+      }
       const openHref = isSheetItem ? item.sheetUrl : item.repoUrl.replace('.git', '');
       const rawTitle = (item.repoName || item.assignment || '').replace(/^📊\s*/, '');
       const cleanTitle = isSheetItem ? rawTitle.replace(/^Google Sheet:\s*/i, '') : rawTitle;
@@ -2742,6 +2841,8 @@ Thumbs.db
 
       historyList.appendChild(card);
     });
+
+    requestAnimationFrame(updateHistoryScrollFades);
   }
 
   btnClearHistory.addEventListener('click', () => {
