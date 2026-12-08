@@ -462,8 +462,8 @@ git push -u origin main`;
         ? 'toggle-state-pill toggle-state-on'
         : 'toggle-state-pill toggle-state-off';
       gsheetToggleStatePill.textContent = isOn
-        ? 'Đang BẬT'
-        : 'Đang TẮT • chỉ đẩy GitHub';
+        ? 'Đang bật'
+        : 'Đang tắt • Chỉ đẩy GitHub';
     }
   }
 
@@ -547,9 +547,9 @@ git push -u origin main`;
         showToast('Hãy dán URL Google Apps Script (chỉ mất 60 giây) để bật tự động tạo Google Sheet!', 'info');
         openGsheetModal();
       } else if (isOn) {
-        showToast('Đã BẬT tự động tạo Google Sheet sau khi đẩy bài!', 'success');
+        showToast('Đã bật tự động tạo Google Sheet sau khi đẩy bài!', 'success');
       } else {
-        showToast('Đã TẮT tự động tạo Google Sheet (lần nộp này chỉ đẩy bài lên GitHub).', 'info');
+        showToast('Đã tắt tự động tạo Google Sheet (lần nộp này chỉ đẩy bài lên GitHub).', 'info');
       }
     });
   }
