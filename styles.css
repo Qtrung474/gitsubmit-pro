@@ -76,6 +76,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background 0.45s ease;
 }
 
 button,
@@ -86,34 +87,167 @@ optgroup {
   font-family: inherit;
 }
 
-/* Luminous Soft Pastel Aurora Background */
+/* ==========================================================================
+   Dynamic Curated Light Wallpapers & Subtle Texture Layer
+   ========================================================================== */
+body.bg-aurora {
+  background:
+    radial-gradient(at 8% 12%, rgba(129, 140, 248, 0.34) 0px, transparent 48%),
+    radial-gradient(at 88% 8%, rgba(56, 189, 248, 0.34) 0px, transparent 46%),
+    radial-gradient(at 82% 88%, rgba(52, 211, 153, 0.28) 0px, transparent 48%),
+    radial-gradient(at 14% 86%, rgba(244, 114, 182, 0.24) 0px, transparent 46%),
+    linear-gradient(135deg, #eef2ff 0%, #f0f9ff 48%, #ecfdf5 100%);
+  background-attachment: fixed;
+}
+
+body.bg-skyline {
+  background:
+    radial-gradient(at 20% 0%, rgba(56, 189, 248, 0.42) 0px, transparent 52%),
+    radial-gradient(at 85% 15%, rgba(99, 102, 241, 0.24) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(186, 230, 253, 0.65) 0px, transparent 60%),
+    linear-gradient(180deg, #dff2fe 0%, #eff8ff 45%, #f8fbff 100%);
+  background-attachment: fixed;
+}
+
+body.bg-sakura {
+  background:
+    radial-gradient(at 12% 14%, rgba(251, 113, 133, 0.28) 0px, transparent 48%),
+    radial-gradient(at 88% 12%, rgba(192, 132, 252, 0.32) 0px, transparent 48%),
+    radial-gradient(at 80% 88%, rgba(251, 191, 36, 0.24) 0px, transparent 50%),
+    radial-gradient(at 15% 85%, rgba(167, 139, 250, 0.24) 0px, transparent 48%),
+    linear-gradient(135deg, #fff1f2 0%, #fdf4ff 50%, #fffbeb 100%);
+  background-attachment: fixed;
+}
+
+body.bg-minimal {
+  background:
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 42%),
+    radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.12) 0px, transparent 42%),
+    #f6f8fc;
+  background-attachment: fixed;
+}
+
+.bg-pattern-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(79, 70, 229, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, rgba(0, 0, 0, 0.65), transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, rgba(0, 0, 0, 0.65), transparent 100%);
+}
+
+body.bg-minimal .bg-pattern-layer {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+body.bg-sakura .bg-pattern-layer {
+  background-image: radial-gradient(rgba(219, 39, 119, 0.12) 1px, transparent 1px);
+}
+
+/* Soft Drifting Luminous Orbs */
 .background-glow {
   position: fixed;
   border-radius: 50%;
-  filter: blur(120px);
-  z-index: -1;
+  filter: blur(100px);
+  z-index: -2;
   pointer-events: none;
+  animation: aurora-drift 16s ease-in-out infinite alternate;
 }
 .glow-1 {
-  width: 560px;
-  height: 560px;
-  top: -150px;
-  left: 6%;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.17), transparent 70%);
+  width: 520px;
+  height: 520px;
+  top: -120px;
+  left: 4%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.24), transparent 70%);
 }
 .glow-2 {
-  width: 600px;
-  height: 600px;
-  bottom: -180px;
+  width: 560px;
+  height: 560px;
+  bottom: -160px;
   right: 4%;
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.16), transparent 70%);
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.24), transparent 70%);
+  animation-delay: -6s;
 }
 .glow-3 {
-  width: 440px;
-  height: 440px;
-  top: 34%;
-  right: 28%;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.12), transparent 70%);
+  width: 420px;
+  height: 420px;
+  top: 32%;
+  right: 30%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.18), transparent 70%);
+  animation-delay: -11s;
+}
+
+body.bg-sakura .glow-1 {
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.28), transparent 70%);
+}
+body.bg-sakura .glow-2 {
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.28), transparent 70%);
+}
+body.bg-sakura .glow-3 {
+  background: radial-gradient(circle, rgba(251, 146, 60, 0.2), transparent 70%);
+}
+body.bg-minimal .background-glow {
+  opacity: 0.45;
+}
+
+@keyframes aurora-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(28px, 18px) scale(1.06); }
+}
+
+/* Header Background Theme Switcher Pill */
+.bg-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-xs);
+}
+
+.bg-switcher-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-right: 2px;
+}
+
+.bg-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14);
+}
+.bg-swatch:hover {
+  transform: scale(1.18);
+}
+.bg-swatch.active {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.swatch-aurora {
+  background: linear-gradient(135deg, #818cf8, #38bdf8, #34d399);
+}
+.swatch-skyline {
+  background: linear-gradient(135deg, #38bdf8, #bae6fd, #e0f2fe);
+}
+.swatch-sakura {
+  background: linear-gradient(135deg, #fb7185, #c084fc, #fde68a);
+}
+.swatch-minimal {
+  background: linear-gradient(135deg, #f8fafc, #e2e8f0);
 }
 
 .container {
@@ -127,10 +261,11 @@ optgroup {
    Header
    ========================================================================== */
 .app-header {
-  border-bottom: 1px solid var(--border-subtle);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  background: rgba(255, 255, 255, 0.88);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.1);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -408,11 +543,13 @@ optgroup {
 }
 
 .card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   border-radius: var(--radius-xl);
   padding: 22px;
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 12px 34px -10px rgba(30, 41, 59, 0.11), 0 0 0 1px rgba(15, 23, 42, 0.05);
   position: relative;
   min-width: 0;
   transition: var(--transition);

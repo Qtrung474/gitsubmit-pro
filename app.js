@@ -374,6 +374,7 @@ git push -u origin main`;
     }
 
     setMode('batch'); // Default to batch mode as requested
+    initBackgroundTheme();
     updateRepoNameSuggestion();
     renderHistory();
     updateGsheetConnectionUI();
@@ -389,6 +390,42 @@ git push -u origin main`;
     } else {
       tokenBanner.classList.remove('hidden');
     }
+  }
+
+  // --- Background Wallpaper Switcher ---
+  function initBackgroundTheme() {
+    const validThemes = ['bg-aurora', 'bg-skyline', 'bg-sakura', 'bg-minimal'];
+    const themeNames = {
+      'bg-aurora': 'Cực Quang Pastel',
+      'bg-skyline': 'Bầu Trời Xanh Sáng',
+      'bg-sakura': 'Hoàng Hôn Hồng Tím',
+      'bg-minimal': 'Lưới Tối Giản'
+    };
+    const swatches = document.querySelectorAll('.bg-swatch');
+
+    function applyBg(theme, notify = false) {
+      const target = validThemes.includes(theme) ? theme : 'bg-aurora';
+      validThemes.forEach(cls => document.body.classList.remove(cls));
+      document.body.classList.add(target);
+      localStorage.setItem('gitsubmit_bg_theme', target);
+
+      swatches.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bg === target);
+      });
+
+      if (notify) {
+        showToast(`Đã đổi nền: ${themeNames[target]}`, 'info');
+      }
+    }
+
+    const savedBg = localStorage.getItem('gitsubmit_bg_theme') || 'bg-aurora';
+    applyBg(savedBg, false);
+
+    swatches.forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyBg(btn.dataset.bg, true);
+      });
+    });
   }
 
   function setWorkflowStep(activeStep) {

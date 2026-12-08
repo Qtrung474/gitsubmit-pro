@@ -10,10 +10,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <div class="background-glow glow-1"></div>
-  <div class="background-glow glow-2"></div>
-  <div class="background-glow glow-3"></div>
+<body class="bg-aurora">
+  <div class="background-glow glow-1" aria-hidden="true"></div>
+  <div class="background-glow glow-2" aria-hidden="true"></div>
+  <div class="background-glow glow-3" aria-hidden="true"></div>
+  <div class="bg-pattern-layer" aria-hidden="true"></div>
 
   <!-- App Header -->
   <header class="app-header">
@@ -35,6 +36,14 @@
 
       <!-- Header Actions & Connection Status -->
       <div class="header-actions">
+        <div class="bg-switcher" id="bg-theme-switcher" role="group" aria-label="Đổi hình nền">
+          <span class="bg-switcher-label" title="Đổi nền giao diện">Nền</span>
+          <button type="button" class="bg-swatch swatch-aurora active" data-bg="bg-aurora" title="Nền Cực Quang Pastel"></button>
+          <button type="button" class="bg-swatch swatch-skyline" data-bg="bg-skyline" title="Nền Bầu Trời Xanh Sáng"></button>
+          <button type="button" class="bg-swatch swatch-sakura" data-bg="bg-sakura" title="Nền Hoàng Hôn Hồng Tím"></button>
+          <button type="button" class="bg-swatch swatch-minimal" data-bg="bg-minimal" title="Nền Lưới Tối Giản"></button>
+        </div>
+
         <div id="user-badge" class="user-badge hidden">
           <img id="user-avatar" src="" alt="Avatar" class="user-avatar">
           <div class="user-meta">
