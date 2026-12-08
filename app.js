@@ -2404,14 +2404,20 @@ Thumbs.db
     // Build plain links text (.git)
     const allGitLines = links.map(l => l.gitUrl).join('\n');
 
-    // Render individual link rows with numbered badge & copy feedback
+    // Render individual link rows with numbered badge, Open Repo & Copy buttons
+    const openRepoIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>';
     links.forEach((l, idx) => {
       const row = document.createElement('div');
       row.className = 'batch-link-item';
       row.innerHTML = `
         <span class="batch-link-index">${idx + 1}</span>
         <a href="${l.webUrl}" target="_blank" rel="noopener" class="batch-link-url" title="${l.gitUrl}">${l.gitUrl}</a>
-        <button type="button" class="btn-xs btn-copy-single-git" data-url="${l.gitUrl}">Copy</button>
+        <div class="batch-link-actions">
+          <a href="${l.webUrl}" target="_blank" rel="noopener" class="btn-xs btn-open-single-git" title="Mở Repo ${l.name} trên GitHub">
+            <span>Mở Repo</span>${openRepoIconSvg}
+          </a>
+          <button type="button" class="btn-xs btn-copy-single-git" data-url="${l.gitUrl}">Copy</button>
+        </div>
       `;
 
       const copyBtn = row.querySelector('.btn-copy-single-git');
