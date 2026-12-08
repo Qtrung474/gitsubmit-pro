@@ -16,6 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
     latestSubmittedLinks: [], // Lưu danh sách link vừa nộp để tạo Google Sheet
     latestSheetUrl: '',       // Lưu link Google Sheet vừa tạo
     isProcessing: false,
+    isCancelled: false,
+    abortController: null,
     history: JSON.parse(localStorage.getItem('gitsubmit_history') || '[]')
   };
 
@@ -92,7 +94,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const optGenerateReadme = document.getElementById('opt-generate-readme');
   const optGenerateGitignore = document.getElementById('opt-generate-gitignore');
   const btnStartProcess = document.getElementById('btn-start-process');
+  const btnCancelProcess = document.getElementById('btn-cancel-process');
   const submitBtnText = document.getElementById('submit-btn-text');
+  const progressCancelActions = document.getElementById('progress-cancel-actions');
 
   // Google Sheets Result & Modal Elements
   const gsheetResultBox = document.getElementById('gsheet-result-box');
@@ -2079,6 +2083,98 @@ Thumbs.db
     if (statusText) progressStatusText.textContent = statusText;
   }
 
+  function startUploadSession() {
+    state.isProcessing = true;
+    state.isCancelled = false;
+    state.abortController = new AbortController();
+    client.setAbortSignal(state.abortController.signal);
+    btnStartProcess.disabled = true;
+    if (btnCancelProcess) {
+      btnCancelProcess.classList.remove('hidden');
+      btnCancelProcess.disabled = false;
+    }
+    if (progressCancelActions) {
+      progressCancelActions.classList.add('hidden');
+      progressCancelActions.innerHTML = '';
+    }
+  }
+
+  function endUploadSession() {
+    state.isProcessing = false;
+    state.abortController = null;
+    client.setAbortSignal(null);
+    btnStartProcess.disabled = false;
+    if (btnCancelProcess) {
+      btnCancelProcess.classList.add('hidden');
+      btnCancelProcess.disabled = false;
+    }
+  }
+
+  function isAbortError(err) {
+    return Boolean(state.isCancelled || (err && err.name === 'AbortError'));
+  }
+
+  function renderCancelledCleanupActions(createdRepos) {
+    if (!progressCancelActions || !createdRepos || createdRepos.length === 0) return;
+    progressCancelActions.innerHTML = '';
+    progressCancelActions.classList.remove('hidden');
+
+    const note = document.createElement('div');
+    note.className = 'cancel-cleanup-title';
+    note.textContent = createdRepos.length === 1
+      ? `Repo "${createdRepos[0].name}" đã kịp được tạo trước khi hủy:`
+      : `Có ${createdRepos.length} Repo đã kịp được tạo trước khi hủy:`;
+    progressCancelActions.appendChild(note);
+
+    const list = document.createElement('div');
+    list.className = 'cancel-cleanup-list';
+
+    createdRepos.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'cancel-cleanup-row';
+      row.innerHTML = `
+        <span class="cancel-repo-name">${r.owner}/${r.name}</span>
+        <div class="cancel-row-btns">
+          <button type="button" class="btn-xs btn-delete-wrong-repo">🗑️ Xóa Repo nhầm</button>
+          <a href="${r.htmlUrl}/settings#danger-zone" target="_blank" rel="noopener" class="btn-xs">Mở Settings ↗</a>
+        </div>
+      `;
+
+      const delBtn = row.querySelector('.btn-delete-wrong-repo');
+      delBtn.addEventListener('click', async () => {
+        if (!confirm(`Bạn có chắc muốn XÓA VĨNH VIỄN repo "${r.owner}/${r.name}" trên GitHub không?`)) return;
+        delBtn.disabled = true;
+        delBtn.textContent = 'Đang xóa...';
+        try {
+          await client.deleteRepository(r.owner, r.name);
+          delBtn.textContent = '✓ Đã xóa';
+          row.classList.add('is-deleted');
+          showToast(`Đã xóa repo nhầm "${r.name}" khỏi GitHub!`, 'success');
+        } catch (delErr) {
+          delBtn.disabled = false;
+          delBtn.textContent = '🗑️ Xóa Repo nhầm';
+          showToast(delErr.message, 'error');
+          window.open(`${r.htmlUrl}/settings#danger-zone`, '_blank', 'noopener');
+        }
+      });
+
+      list.appendChild(row);
+    });
+
+    progressCancelActions.appendChild(list);
+  }
+
+  if (btnCancelProcess) {
+    btnCancelProcess.addEventListener('click', () => {
+      if (!state.isProcessing || !state.abortController) return;
+      state.isCancelled = true;
+      btnCancelProcess.disabled = true;
+      updateProgressBar(parseInt(progressPercent.textContent, 10) || 0, 'Đang hủy đẩy bài...');
+      logProgress('Người dùng bấm Hủy — đang dừng ngay lập tức...', 'error');
+      state.abortController.abort();
+    });
+  }
+
   btnStartProcess.addEventListener('click', async () => {
     if (state.isProcessing) return;
 
@@ -2104,8 +2200,7 @@ Thumbs.db
       return;
     }
 
-    state.isProcessing = true;
-    btnStartProcess.disabled = true;
+    startUploadSession();
     submitBtnText.textContent = 'Đang tự động tạo các Repo & tải file...';
     progressContainer.classList.remove('hidden');
     progressLogs.innerHTML = '';
@@ -2114,6 +2209,7 @@ Thumbs.db
 
     const total = state.batchItems.length;
     const completedLinks = [];
+    const createdReposThisRun = [];
 
     try {
       updateProgressBar(5, 'Đang xác thực thông tin tài khoản GitHub...');
@@ -2127,6 +2223,7 @@ Thumbs.db
       const isPrivate = visibility === 'private';
 
       for (let i = 0; i < total; i++) {
+        client.checkAborted();
         const item = state.batchItems[i];
         item.repoName = sanitizeRepoSlug(item.repoName) || `Exercise_${i + 1}`;
         item.status = 'uploading';
@@ -2149,6 +2246,11 @@ Thumbs.db
             description: repoDesc,
             isPrivate: isPrivate,
             autoInit: isReadmeEnabled && !hasReadme
+          });
+          createdReposThisRun.push({
+            owner: state.user.login,
+            name: newRepo.name,
+            htmlUrl: newRepo.html_url
           });
 
           // 2. Upload tất cả file trong bài tập này
@@ -2213,6 +2315,12 @@ Thumbs.db
           });
 
         } catch (subErr) {
+          if (isAbortError(subErr)) {
+            item.status = 'pending';
+            item.errorMessage = null;
+            renderBatchTable();
+            throw subErr;
+          }
           item.status = 'error';
           item.errorMessage = subErr.message || 'Lỗi khi tạo repo hoặc tải file';
           logProgress(`Lỗi khi tạo ${item.repoName}: ${subErr.message}`, 'error');
@@ -2221,6 +2329,8 @@ Thumbs.db
         renderBatchTable();
       }
 
+      client.checkAborted();
+
       // Sắp xếp link theo thứ tự bài tự nhiên (Bai 1, Bai 2, ...)
       const sortedLinks = gsheetClient.sortLinksNaturally(completedLinks);
 
@@ -2228,7 +2338,7 @@ Thumbs.db
       renderBatchResults(sortedLinks);
       populateGsheetResultPanel(sortedLinks);
 
-      if (optAutoGsheet && optAutoGsheet.checked && sortedLinks.length > 0) {
+      if (optAutoGsheet && optAutoGsheet.checked && sortedLinks.length > 0 && !state.isCancelled) {
         if (gsheetClient.isConfigured()) {
           updateProgressBar(95, 'Đang tự động tạo Google Sheet & mở quyền chia sẻ...');
           logProgress('Đang tự động tạo Google Sheet nộp bài cho nhóm trưởng...');
@@ -2247,12 +2357,23 @@ Thumbs.db
       showToast(`Đã tạo thành công ${sortedLinks.length} Repository và lấy đầy đủ link!`, 'success');
 
     } catch (err) {
-      console.error(err);
-      logProgress(`Thất bại: ${err.message}`, 'error');
-      showToast(`Lỗi: ${err.message}`, 'error');
+      if (isAbortError(err)) {
+        state.batchItems.forEach(it => {
+          if (it.status === 'uploading') it.status = 'pending';
+        });
+        renderBatchTable();
+        setWorkflowStep(1);
+        updateProgressBar(0, '⏹️ Đã hủy đẩy bài!');
+        logProgress('Đã dừng quá trình đẩy bài theo yêu cầu.', 'error');
+        renderCancelledCleanupActions(createdReposThisRun);
+        showToast('Đã hủy quá trình đẩy bài!', 'info');
+      } else {
+        console.error(err);
+        logProgress(`Thất bại: ${err.message}`, 'error');
+        showToast(`Lỗi: ${err.message}`, 'error');
+      }
     } finally {
-      state.isProcessing = false;
-      btnStartProcess.disabled = false;
+      endUploadSession();
       submitBtnText.textContent = 'Tạo Repo & Lấy Link Nộp Bài';
     }
   }
@@ -2335,13 +2456,14 @@ Thumbs.db
       if (!confirmContinue) return;
     }
 
-    state.isProcessing = true;
-    btnStartProcess.disabled = true;
+    startUploadSession();
     submitBtnText.textContent = 'Đang xử lý tạo Repo & tải file...';
     progressContainer.classList.remove('hidden');
     progressLogs.innerHTML = '';
     resultSuccessCard.classList.add('hidden');
     setWorkflowStep(2);
+
+    const createdReposThisRun = [];
 
     try {
       updateProgressBar(10, 'Đang xác thực thông tin tài khoản GitHub...');
@@ -2365,6 +2487,11 @@ Thumbs.db
         description: repoDesc,
         isPrivate: isPrivate,
         autoInit: isReadmeEnabled
+      });
+      createdReposThisRun.push({
+        owner: state.user.login,
+        name: newRepo.name,
+        htmlUrl: newRepo.html_url
       });
 
       logProgress(`Tạo Repository thành công: ${newRepo.html_url}`, 'success');
@@ -2449,7 +2576,7 @@ Thumbs.db
       }];
       populateGsheetResultPanel(singleLinkList);
 
-      if (optAutoGsheet && optAutoGsheet.checked && gsheetClient.isConfigured()) {
+      if (optAutoGsheet && optAutoGsheet.checked && gsheetClient.isConfigured() && !state.isCancelled) {
         updateProgressBar(96, 'Đang tự động tạo Google Sheet & mở quyền chia sẻ...');
         logProgress('Đang tự động tạo Google Sheet nộp bài...');
         const sheetRes = await triggerCreateGoogleSheet({ isAuto: true });
@@ -2463,12 +2590,19 @@ Thumbs.db
       showToast('Đã nộp bài thành công!', 'success');
 
     } catch (err) {
-      console.error(err);
-      logProgress(`Thất bại: ${err.message}`, 'error');
-      showToast(`Lỗi: ${err.message}`, 'error');
+      if (isAbortError(err)) {
+        setWorkflowStep(1);
+        updateProgressBar(0, '⏹️ Đã hủy đẩy bài!');
+        logProgress('Đã dừng quá trình đẩy bài theo yêu cầu.', 'error');
+        renderCancelledCleanupActions(createdReposThisRun);
+        showToast('Đã hủy quá trình đẩy bài!', 'info');
+      } else {
+        console.error(err);
+        logProgress(`Thất bại: ${err.message}`, 'error');
+        showToast(`Lỗi: ${err.message}`, 'error');
+      }
     } finally {
-      state.isProcessing = false;
-      btnStartProcess.disabled = false;
+      endUploadSession();
       submitBtnText.textContent = 'Tạo Repo & Đẩy Bài Lên GitHub';
     }
   }

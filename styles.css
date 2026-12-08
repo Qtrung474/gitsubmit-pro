@@ -4212,6 +4212,132 @@ details[open]::details-content {
   transform: scale(0.93);
 }
 
+/* ==========================================================================
+   Upload Cancel Button (Liquid Glass Red) & Cancelled Repo Cleanup Bar
+   ========================================================================== */
+.action-submit-wrapper {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.action-submit-wrapper .btn-magic-submit {
+  flex: 1;
+}
+
+.btn-cancel-submit {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 20px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.92) 0%, rgba(220, 38, 38, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -1.5px 3px rgba(153, 27, 27, 0.25),
+    0 8px 20px -5px rgba(239, 68, 68, 0.45);
+  animation: cancel-pop-in 0.26s cubic-bezier(0.22, 1.2, 0.36, 1);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, opacity 0.2s ease;
+}
+.btn-cancel-submit::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 46% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+.btn-cancel-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.6),
+    0 12px 24px -5px rgba(220, 38, 38, 0.55);
+}
+.btn-cancel-submit:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.btn-cancel-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btn-cancel-submit svg {
+  width: 15px;
+  height: 15px;
+}
+
+@keyframes cancel-pop-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.progress-cancel-actions {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed #fca5a5;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cancel-cleanup-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.cancel-cleanup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cancel-cleanup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  padding: 7px 10px;
+}
+.cancel-cleanup-row.is-deleted {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.cancel-repo-name {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.cancel-row-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-delete-wrong-repo {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #b91c1c !important;
+}
+.btn-delete-wrong-repo:hover:not(:disabled) {
+  background: #fecaca !important;
+  color: #991b1b !important;
+}
+
 .hidden {
   display: none !important;
 }

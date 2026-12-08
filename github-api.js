@@ -8,10 +8,50 @@ class GitHubClient {
     this.token = token.trim();
     this.baseUrl = 'https://api.github.com';
     this.currentUser = null;
+    this.abortSignal = null;
   }
 
   setToken(token) {
     this.token = token.trim();
+  }
+
+  setAbortSignal(signal = null) {
+    this.abortSignal = signal;
+  }
+
+  checkAborted() {
+    if (this.abortSignal && this.abortSignal.aborted) {
+      const err = new Error('Đã hủy quá trình đẩy bài');
+      err.name = 'AbortError';
+      throw err;
+    }
+  }
+
+  async _fetch(url, options = {}) {
+    this.checkAborted();
+    const fetchOpts = { ...options };
+    if (this.abortSignal) {
+      fetchOpts.signal = this.abortSignal;
+    }
+    return fetch(url, fetchOpts);
+  }
+
+  /**
+   * Xóa repository vừa tạo nhầm (cần token có quyền delete_repo)
+   */
+  async deleteRepository(owner, repo) {
+    const res = await fetch(`${this.baseUrl}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
+      method: 'DELETE',
+      headers: this.getHeaders()
+    });
+    if (res.status === 204 || res.status === 404) {
+      return true;
+    }
+    if (res.status === 403) {
+      throw new Error('Token chưa có quyền "delete_repo". Hãy mở trang Settings của Repo để xóa thủ công trong 2 giây!');
+    }
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || `Không thể xóa repo (${res.status})`);
   }
 
   getHeaders() {
@@ -30,7 +70,7 @@ class GitHubClient {
       throw new Error('Chưa cung cấp GitHub Token!');
     }
 
-    const response = await fetch(`${this.baseUrl}/user`, {
+    const response = await this._fetch(`${this.baseUrl}/user`, {
       headers: this.getHeaders()
     });
 
@@ -62,7 +102,7 @@ class GitHubClient {
       auto_init: Boolean(autoInit)
     };
 
-    const response = await fetch(`${this.baseUrl}/user/repos`, {
+    const response = await this._fetch(`${this.baseUrl}/user/repos`, {
       method: 'POST',
       headers: {
         ...this.getHeaders(),
@@ -74,7 +114,7 @@ class GitHubClient {
     if (!response.ok) {
       if (response.status === 422) {
         // Nếu repo đã tồn tại trên tài khoản của user, lấy repo đó để tiếp tục đẩy file
-        const checkRes = await fetch(`${this.baseUrl}/repos/${this.currentUser.login}/${encodeURIComponent(name.trim())}`, {
+        const checkRes = await this._fetch(`${this.baseUrl}/repos/${this.currentUser.login}/${encodeURIComponent(name.trim())}`, {
           headers: this.getHeaders()
         });
         if (checkRes.ok) {
@@ -139,12 +179,13 @@ class GitHubClient {
     // Kiểm tra xem file đã tồn tại trên repo chưa (nếu có thì lấy sha để ghi đè cập nhật)
     let sha = null;
     try {
-      const checkFile = await fetch(url, { headers: this.getHeaders() });
+      const checkFile = await this._fetch(url, { headers: this.getHeaders() });
       if (checkFile.ok) {
         const existingData = await checkFile.json();
         sha = existingData.sha;
       }
     } catch (e) {
+      if (e && e.name === 'AbortError') throw e;
       // Bỏ qua lỗi check
     }
 
@@ -156,7 +197,7 @@ class GitHubClient {
       payload.sha = sha;
     }
 
-    const res = await fetch(url, {
+    const res = await this._fetch(url, {
       method: 'PUT',
       headers: {
         ...this.getHeaders(),
@@ -181,12 +222,12 @@ class GitHubClient {
    * Lấy commit mới nhất trên nhánh mặc định
    */
   async getDefaultBranchRef(owner, repo, branch = 'main') {
-    let res = await fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/ref/heads/${branch}`, {
+    let res = await this._fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/ref/heads/${branch}`, {
       headers: this.getHeaders()
     });
 
     if (!res.ok && branch === 'main') {
-      res = await fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/ref/heads/master`, {
+      res = await this._fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/ref/heads/master`, {
         headers: this.getHeaders()
       });
       if (res.ok) {
@@ -224,6 +265,7 @@ class GitHubClient {
     // Dùng Contents API để khởi tạo repo an toàn tuyệt đối
     if (!branchInfo || totalFiles === 1) {
       for (let i = 0; i < totalFiles; i++) {
+        this.checkAborted();
         const item = files[i];
         onProgress({
           step: 'blobs',
@@ -258,6 +300,7 @@ class GitHubClient {
     const treeItems = [];
 
     for (let i = 0; i < totalFiles; i++) {
+      this.checkAborted();
       const item = files[i];
       onProgress({
         step: 'blobs',
@@ -277,7 +320,7 @@ class GitHubClient {
       }
 
       // Tạo blob
-      const blobRes = await fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/blobs`, {
+      const blobRes = await this._fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/blobs`, {
         method: 'POST',
         headers: {
           ...this.getHeaders(),
@@ -315,7 +358,7 @@ class GitHubClient {
     const parentCommitSha = branchInfo.data.object.sha;
 
     let baseTreeSha = null;
-    const commitRes = await fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/commits/${parentCommitSha}`, {
+    const commitRes = await this._fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/commits/${parentCommitSha}`, {
       headers: this.getHeaders()
     });
     if (commitRes.ok) {
@@ -326,7 +369,7 @@ class GitHubClient {
     const treePayload = { tree: treeItems };
     if (baseTreeSha) treePayload.base_tree = baseTreeSha;
 
-    const treeRes = await fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/trees`, {
+    const treeRes = await this._fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/trees`, {
       method: 'POST',
       headers: { ...this.getHeaders(), 'Content-Type': 'application/json' },
       body: JSON.stringify(treePayload)
@@ -347,7 +390,7 @@ class GitHubClient {
       percent: 88
     });
 
-    const newCommitRes = await fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/commits`, {
+    const newCommitRes = await this._fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/commits`, {
       method: 'POST',
       headers: { ...this.getHeaders(), 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -372,7 +415,7 @@ class GitHubClient {
       percent: 96
     });
 
-    await fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/refs/heads/${activeBranch}`, {
+    await this._fetch(`${this.baseUrl}/repos/${owner}/${repo}/git/refs/heads/${activeBranch}`, {
       method: 'PATCH',
       headers: { ...this.getHeaders(), 'Content-Type': 'application/json' },
       body: JSON.stringify({ sha: newCommit.sha, force: true })

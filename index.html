@@ -338,7 +338,7 @@
               </div>
             </div>
 
-            <!-- Primary Submit Button -->
+            <!-- Primary Submit & Cancel Action Bar -->
             <div class="action-submit-wrapper">
               <button type="button" id="btn-start-process" class="btn-magic-submit">
                 <span class="btn-shine"></span>
@@ -352,6 +352,10 @@
                   <span id="submit-btn-text">Tạo Repo & Lấy Link Nộp Bài</span>
                 </span>
               </button>
+              <button type="button" id="btn-cancel-process" class="btn-cancel-submit hidden" title="Dừng ngay quá trình đẩy bài đang chạy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
+                <span>Hủy</span>
+              </button>
             </div>
 
             <!-- Progress and Live Status Indicator -->
@@ -364,6 +368,7 @@
                 <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%;"></div>
               </div>
               <div id="progress-logs" class="progress-logs"></div>
+              <div id="progress-cancel-actions" class="progress-cancel-actions hidden"></div>
             </div>
           </div>
 
