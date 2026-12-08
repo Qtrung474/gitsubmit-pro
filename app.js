@@ -392,40 +392,127 @@ git push -u origin main`;
     }
   }
 
-  // --- Background Wallpaper Switcher ---
+  // --- Background & HUD Appearance Customization ---
   function initBackgroundTheme() {
     const validThemes = ['bg-aurora', 'bg-skyline', 'bg-sakura', 'bg-minimal'];
     const themeNames = {
       'bg-aurora': 'Cực Quang Pastel',
-      'bg-skyline': 'Bầu Trời Xanh Sáng',
+      'bg-skyline': 'Bầu Trời Xanh',
       'bg-sakura': 'Hoàng Hôn Hồng Tím',
       'bg-minimal': 'Lưới Tối Giản'
     };
-    const swatches = document.querySelectorAll('.bg-swatch');
 
-    function applyBg(theme, notify = false) {
-      const target = validThemes.includes(theme) ? theme : 'bg-aurora';
+    const btnAppearanceModal = document.getElementById('btn-appearance-modal');
+    const appearanceModal = document.getElementById('appearance-modal');
+    const btnCloseAppearance = document.getElementById('btn-close-appearance-modal');
+    const btnDoneAppearance = document.getElementById('btn-done-appearance');
+    const btnResetAppearance = document.getElementById('btn-reset-appearance');
+    const bgCards = document.querySelectorAll('.bg-card-option');
+
+    const hudOptGlass = document.getElementById('hud-opt-glass');
+    const hudOptPattern = document.getElementById('hud-opt-pattern');
+    const hudOptGuide = document.getElementById('hud-opt-guide');
+    const hudOptCli = document.getElementById('hud-opt-cli');
+    const hudOptCompact = document.getElementById('hud-opt-compact');
+
+    const workflowGuideCard = document.getElementById('workflow-guide-card');
+    const cliHelperCard = document.getElementById('cli-helper-card');
+
+    const defaultHud = {
+      bg: 'bg-aurora',
+      glass: true,
+      pattern: true,
+      guide: true,
+      cli: true,
+      compact: false
+    };
+
+    function loadHudSettings() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('gitsubmit_hud_settings') || 'null');
+        if (raw && typeof raw === 'object') {
+          return { ...defaultHud, ...raw };
+        }
+      } catch (e) {
+        // Fallback default
+      }
+      const legacyBg = localStorage.getItem('gitsubmit_bg_theme');
+      return { ...defaultHud, bg: validThemes.includes(legacyBg) ? legacyBg : defaultHud.bg };
+    }
+
+    let hud = loadHudSettings();
+
+    function applyHud(save = false) {
+      const targetBg = validThemes.includes(hud.bg) ? hud.bg : 'bg-aurora';
       validThemes.forEach(cls => document.body.classList.remove(cls));
-      document.body.classList.add(target);
-      localStorage.setItem('gitsubmit_bg_theme', target);
+      document.body.classList.add(targetBg);
 
-      swatches.forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.bg === target);
+      document.body.classList.toggle('hud-no-glass', !hud.glass);
+      document.body.classList.toggle('hud-no-pattern', !hud.pattern);
+      document.body.classList.toggle('hud-compact', Boolean(hud.compact));
+
+      if (workflowGuideCard) workflowGuideCard.classList.toggle('hidden', !hud.guide);
+      if (cliHelperCard) cliHelperCard.classList.toggle('hidden', !hud.cli);
+
+      bgCards.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bg === targetBg);
       });
+      if (hudOptGlass) hudOptGlass.checked = Boolean(hud.glass);
+      if (hudOptPattern) hudOptPattern.checked = Boolean(hud.pattern);
+      if (hudOptGuide) hudOptGuide.checked = Boolean(hud.guide);
+      if (hudOptCli) hudOptCli.checked = Boolean(hud.cli);
+      if (hudOptCompact) hudOptCompact.checked = Boolean(hud.compact);
 
-      if (notify) {
-        showToast(`Đã đổi nền: ${themeNames[target]}`, 'info');
+      if (save) {
+        localStorage.setItem('gitsubmit_hud_settings', JSON.stringify(hud));
+        localStorage.setItem('gitsubmit_bg_theme', targetBg);
       }
     }
 
-    const savedBg = localStorage.getItem('gitsubmit_bg_theme') || 'bg-aurora';
-    applyBg(savedBg, false);
+    function openAppearance() {
+      if (appearanceModal) appearanceModal.classList.remove('hidden');
+    }
+    function closeAppearance() {
+      if (appearanceModal) appearanceModal.classList.add('hidden');
+    }
 
-    swatches.forEach(btn => {
+    if (btnAppearanceModal) btnAppearanceModal.addEventListener('click', openAppearance);
+    if (btnCloseAppearance) btnCloseAppearance.addEventListener('click', closeAppearance);
+    if (btnDoneAppearance) btnDoneAppearance.addEventListener('click', closeAppearance);
+    if (appearanceModal) {
+      appearanceModal.addEventListener('click', (e) => {
+        if (e.target === appearanceModal) closeAppearance();
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && appearanceModal && !appearanceModal.classList.contains('hidden')) {
+        closeAppearance();
+      }
+    });
+
+    bgCards.forEach(btn => {
       btn.addEventListener('click', () => {
-        applyBg(btn.dataset.bg, true);
+        hud.bg = btn.dataset.bg;
+        applyHud(true);
+        showToast(`Đã chọn nền: ${themeNames[hud.bg] || hud.bg}`, 'info');
       });
     });
+
+    if (hudOptGlass) hudOptGlass.addEventListener('change', () => { hud.glass = hudOptGlass.checked; applyHud(true); });
+    if (hudOptPattern) hudOptPattern.addEventListener('change', () => { hud.pattern = hudOptPattern.checked; applyHud(true); });
+    if (hudOptGuide) hudOptGuide.addEventListener('change', () => { hud.guide = hudOptGuide.checked; applyHud(true); });
+    if (hudOptCli) hudOptCli.addEventListener('change', () => { hud.cli = hudOptCli.checked; applyHud(true); });
+    if (hudOptCompact) hudOptCompact.addEventListener('change', () => { hud.compact = hudOptCompact.checked; applyHud(true); });
+
+    if (btnResetAppearance) {
+      btnResetAppearance.addEventListener('click', () => {
+        hud = { ...defaultHud };
+        applyHud(true);
+        showToast('Đã khôi phục giao diện & HUD về mặc định!', 'success');
+      });
+    }
+
+    applyHud(false);
   }
 
   function setWorkflowStep(activeStep) {

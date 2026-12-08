@@ -36,14 +36,6 @@
 
       <!-- Header Actions & Connection Status -->
       <div class="header-actions">
-        <div class="bg-switcher" id="bg-theme-switcher" role="group" aria-label="Đổi hình nền">
-          <span class="bg-switcher-label" title="Đổi nền giao diện">Nền</span>
-          <button type="button" class="bg-swatch swatch-aurora active" data-bg="bg-aurora" title="Nền Cực Quang Pastel"></button>
-          <button type="button" class="bg-swatch swatch-skyline" data-bg="bg-skyline" title="Nền Bầu Trời Xanh Sáng"></button>
-          <button type="button" class="bg-swatch swatch-sakura" data-bg="bg-sakura" title="Nền Hoàng Hôn Hồng Tím"></button>
-          <button type="button" class="bg-swatch swatch-minimal" data-bg="bg-minimal" title="Nền Lưới Tối Giản"></button>
-        </div>
-
         <div id="user-badge" class="user-badge hidden">
           <img id="user-avatar" src="" alt="Avatar" class="user-avatar">
           <div class="user-meta">
@@ -59,6 +51,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-svg gsheet-icon-svg"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="9" x2="9" y2="21"></line></svg>
           <span>Google Sheets</span>
           <span id="gsheet-header-dot" class="gsheet-status-dot"></span>
+        </button>
+
+        <button id="btn-appearance-modal" class="btn-secondary btn-appearance-header" title="Tùy chỉnh hình nền và HUD giao diện">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-svg appearance-icon-svg"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+          <span>Giao diện</span>
         </button>
 
         <button id="btn-settings-modal" class="btn-secondary">
@@ -530,7 +527,7 @@
         </div>
 
         <!-- Collapsible CLI / Command Line Alternative Card -->
-        <details class="card cli-helper-card cli-collapsible">
+        <details id="cli-helper-card" class="card cli-helper-card cli-collapsible">
           <summary class="cli-collapsible-summary">
             <div class="cli-title">
               <span class="card-mini-icon card-mini-icon-slate">
@@ -559,7 +556,7 @@ git push -u origin main</code></pre>
         </details>
 
         <!-- Compact 3-Step Workflow Guide Card (Right Column) -->
-        <div class="card workflow-guide-card" aria-label="Quy trình 3 bước">
+        <div id="workflow-guide-card" class="card workflow-guide-card" aria-label="Quy trình 3 bước">
           <div class="card-header-compact workflow-guide-header">
             <div class="cli-title">
               <span class="card-mini-icon card-mini-icon-emerald">
@@ -721,6 +718,127 @@ git push -u origin main</code></pre>
         <button type="button" id="btn-test-save-gsheet" class="btn-gsheet-primary flex-1">
           <span id="gsheet-save-btn-text">Kiểm Tra & Lưu Kết Nối</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appearance & HUD Customization Modal -->
+  <div id="appearance-modal" class="modal-overlay hidden">
+    <div class="modal-container modal-container-appearance">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge modal-icon-appearance">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+          </div>
+          <div>
+            <h3>Tùy Chỉnh Giao Diện &amp; HUD</h3>
+            <p>Chọn hình nền yêu thích và bật/tắt các thành phần hiển thị trên trang</p>
+          </div>
+        </div>
+        <button id="btn-close-appearance-modal" class="btn-close-modal">&times;</button>
+      </div>
+
+      <div class="modal-body modal-body-scroll">
+        <!-- Wallpaper Picker Grid -->
+        <div class="appearance-section">
+          <h4 class="appearance-section-title">Hình nền trang web</h4>
+          <div class="bg-cards-grid" id="bg-theme-switcher" role="group" aria-label="Chọn hình nền">
+            <button type="button" class="bg-card-option active" data-bg="bg-aurora">
+              <span class="bg-preview-thumb preview-aurora"></span>
+              <span class="bg-card-meta">
+                <strong>Cực Quang Pastel</strong>
+                <small>Xanh tím ngọc tươi sáng</small>
+              </span>
+            </button>
+            <button type="button" class="bg-card-option" data-bg="bg-skyline">
+              <span class="bg-preview-thumb preview-skyline"></span>
+              <span class="bg-card-meta">
+                <strong>Bầu Trời Xanh</strong>
+                <small>Sáng trong, dịu mắt</small>
+              </span>
+            </button>
+            <button type="button" class="bg-card-option" data-bg="bg-sakura">
+              <span class="bg-preview-thumb preview-sakura"></span>
+              <span class="bg-card-meta">
+                <strong>Hoàng Hôn Hồng Tím</strong>
+                <small>Nhẹ nhàng, thẩm mỹ</small>
+              </span>
+            </button>
+            <button type="button" class="bg-card-option" data-bg="bg-minimal">
+              <span class="bg-preview-thumb preview-minimal"></span>
+              <span class="bg-card-meta">
+                <strong>Lưới Tối Giản</strong>
+                <small>Sạch sẽ, tập trung cao</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- HUD Visibility & Visual Effects -->
+        <div class="appearance-section">
+          <h4 class="appearance-section-title">Tùy chỉnh HUD &amp; Hiệu ứng</h4>
+          <div class="hud-toggles-list">
+            <label class="switch-row switch-row-compact">
+              <div class="switch-info">
+                <strong>Hiệu ứng kính mờ (Glassmorphism)</strong>
+                <small>Thẻ nội dung xuyên nền nhẹ; tắt để dùng thẻ trắng đặc</small>
+              </div>
+              <span class="toggle-switch">
+                <input type="checkbox" id="hud-opt-glass" checked>
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+
+            <label class="switch-row switch-row-compact">
+              <div class="switch-info">
+                <strong>Họa tiết chấm bi / lưới nền</strong>
+                <small>Lớp hoa văn mảnh tạo chiều sâu cho nền trang</small>
+              </div>
+              <span class="toggle-switch">
+                <input type="checkbox" id="hud-opt-pattern" checked>
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+
+            <label class="switch-row switch-row-compact">
+              <div class="switch-info">
+                <strong>Hiển thị thẻ Quy Trình Nộp Bài Nhanh</strong>
+                <small>Bật hoặc ẩn khung hướng dẫn 3 bước ở cột bên phải</small>
+              </div>
+              <span class="toggle-switch">
+                <input type="checkbox" id="hud-opt-guide" checked>
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+
+            <label class="switch-row switch-row-compact">
+              <div class="switch-info">
+                <strong>Hiển thị mục Lệnh Git Terminal Thủ Công</strong>
+                <small>Ẩn đi nếu bạn chỉ dùng nút tự đẩy bài trên web</small>
+              </div>
+              <span class="toggle-switch">
+                <input type="checkbox" id="hud-opt-cli" checked>
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+
+            <label class="switch-row switch-row-compact">
+              <div class="switch-info">
+                <strong>Chế độ thu gọn (Compact HUD)</strong>
+                <small>Giảm khoảng trống giữa các thẻ cho màn hình laptop nhỏ</small>
+              </div>
+              <span class="toggle-switch">
+                <input type="checkbox" id="hud-opt-compact">
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer modal-footer-split">
+        <button type="button" id="btn-reset-appearance" class="btn-xs btn-reset-hud">Khôi phục mặc định</button>
+        <button type="button" id="btn-done-appearance" class="btn-primary flex-1">Xong</button>
       </div>
     </div>
   </div>
