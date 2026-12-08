@@ -3055,7 +3055,7 @@ textarea::placeholder {
   overflow: hidden;
   min-width: 300px;
   max-width: 400px;
-  padding: 13px 14px 15px 14px;
+  padding: 13px 14px 16px 14px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(16px);
@@ -3064,7 +3064,7 @@ textarea::placeholder {
   box-shadow: 0 14px 34px -8px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.05);
   color: var(--text-main);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   animation: toast-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   transition: transform 0.24s ease, opacity 0.24s ease;
@@ -3089,20 +3089,21 @@ textarea::placeholder {
 }
 
 .toast-icon-badge {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  margin-top: 1px;
+  flex-shrink: 0;
 }
 
 .toast-icon-badge svg {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
+  display: block;
 }
 
 .toast-success .toast-icon-badge {
@@ -3156,13 +3157,18 @@ textarea::placeholder {
   background: none;
   border: none;
   color: #94a3b8;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   line-height: 1;
-  padding: 2px 5px;
-  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
   cursor: pointer;
   transition: var(--transition);
-  margin-top: -2px;
+  flex-shrink: 0;
 }
 .toast-close:hover {
   color: var(--text-main);
