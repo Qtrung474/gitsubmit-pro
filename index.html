@@ -441,11 +441,19 @@
                 <input type="text" id="gsheet-title-input" placeholder="VD: Session 2">
               </div>
               <div class="gsheet-field gsheet-field-perm">
-                <label for="gsheet-perm-select">Quyền chia sẻ</label>
-                <select id="gsheet-perm-select">
-                  <option value="VIEW">Ai có link đều xem</option>
-                  <option value="EDIT">Ai có link đều sửa</option>
-                </select>
+                <span class="gsheet-field-label">Quyền chia sẻ</span>
+                <input type="hidden" id="gsheet-perm-select" value="VIEW">
+                <div id="gsheet-perm-segmented" class="gsheet-perm-segmented" role="radiogroup" aria-label="Quyền chia sẻ Google Sheet">
+                  <span class="liquid-glider gsheet-perm-glider" id="gsheet-perm-glider" aria-hidden="true"></span>
+                  <button type="button" class="gsheet-perm-btn active" data-perm="VIEW" role="radio" aria-checked="true" title="Ai có link đều xem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <span>Chỉ xem</span>
+                  </button>
+                  <button type="button" class="gsheet-perm-btn" data-perm="EDIT" role="radio" aria-checked="false" title="Ai có link đều chỉnh sửa">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                    <span>Được sửa</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -496,18 +504,6 @@
                 </button>
               </div>
             </div>
-          </div>
-
-          <!-- Quick Submission Message Generator -->
-          <div class="submission-template-box">
-            <div class="template-header">
-              <h4>Mẫu Tin Nhắn Nộp Bài</h4>
-              <button id="btn-copy-template" class="btn-sm-copy">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                Copy tin nhắn
-              </button>
-            </div>
-            <textarea id="submission-message-preview" class="template-textarea" rows="7" readonly></textarea>
           </div>
         </div>
 

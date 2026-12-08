@@ -157,9 +157,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const batchLinksContainer = document.getElementById('batch-links-container');
   const btnCopyAllGitLinks = document.getElementById('btn-copy-all-git-links');
 
-  const submissionMessagePreview = document.getElementById('submission-message-preview');
-  const btnCopyTemplate = document.getElementById('btn-copy-template');
-
   // CLI & History
   const cliCommandsPreview = document.getElementById('cli-commands-preview');
   const btnCopyCli = document.getElementById('btn-copy-cli');
@@ -180,6 +177,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const modeTabsGlider = document.getElementById('mode-tabs-glider');
   const visibilityGlider = document.getElementById('visibility-glider');
   const historyFilterGlider = document.getElementById('history-filter-glider');
+  const gsheetPermGlider = document.getElementById('gsheet-perm-glider');
+  const gsheetPermButtons = document.querySelectorAll('.gsheet-perm-btn');
 
   function moveGlider(gliderEl, targetEl, instant = false) {
     if (!gliderEl || !targetEl || !targetEl.offsetWidth) return;
@@ -217,6 +216,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function syncGsheetPermGlider(instant = false) {
+    const activeBtn = document.querySelector('.gsheet-perm-btn.active');
+    if (activeBtn && gsheetPermGlider) {
+      gsheetPermGlider.classList.toggle('is-edit', activeBtn.dataset.perm === 'EDIT');
+      moveGlider(gsheetPermGlider, activeBtn, instant);
+    }
+  }
+
+  function setGsheetPermMode(perm, instant = false) {
+    const normalized = perm === 'EDIT' ? 'EDIT' : 'VIEW';
+    if (gsheetPermSelect) {
+      gsheetPermSelect.value = normalized;
+    }
+    gsheetPermButtons.forEach(btn => {
+      const isActive = btn.dataset.perm === normalized;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
+    });
+    syncGsheetPermGlider(instant);
+  }
+
+  gsheetPermButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      setGsheetPermMode(btn.dataset.perm, false);
+    });
+  });
+
   document.querySelectorAll('input[name="repo-visibility"]').forEach(radio => {
     radio.addEventListener('change', () => syncVisibilityGlider(false));
   });
@@ -225,6 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
     syncModeTabsGlider(true);
     syncVisibilityGlider(true);
     syncHistoryFilterGlider(true);
+    syncGsheetPermGlider(true);
   });
 
   if (document.fonts && document.fonts.ready) {
@@ -232,6 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
       syncModeTabsGlider(true);
       syncVisibilityGlider(true);
       syncHistoryFilterGlider(true);
+      syncGsheetPermGlider(true);
     });
   }
 
@@ -736,7 +764,7 @@ git push -u origin main`;
     }
 
     if (gsheetPermSelect) {
-      gsheetPermSelect.value = gsheetClient.permission || 'VIEW';
+      setGsheetPermMode(gsheetClient.permission || 'VIEW', true);
     }
 
     if (optAutoGsheet) {
@@ -912,7 +940,8 @@ git push -u origin main`;
     const studentName = inputStudentName.value.trim();
 
     gsheetTitleInput.value = gsheetClient.buildSheetTitle({ session, subject, studentName });
-    gsheetPermSelect.value = gsheetClient.permission || 'VIEW';
+    setGsheetPermMode(gsheetClient.permission || 'VIEW', true);
+    requestAnimationFrame(() => syncGsheetPermGlider(true));
 
     // Render mini preview table (Bài | Link GitHub)
     const rows = gsheetClient.buildRows(sorted);
@@ -936,20 +965,6 @@ git push -u origin main`;
     btnCreateGsheetText.textContent = gsheetClient.isConfigured()
       ? 'Tự Động Tạo Google Sheet'
       : 'Cài Đặt & Tạo Google Sheet Tự Động';
-  }
-
-  function appendSheetLinkToSubmissionMessage(sheetUrl, sheetTitle) {
-    if (!submissionMessagePreview || !sheetUrl) return;
-    let msg = submissionMessagePreview.value || '';
-    const marker = '\n📊 Link Google Sheet tổng hợp';
-    const existingIdx = msg.indexOf(marker);
-    if (existingIdx !== -1) {
-      msg = msg.slice(0, existingIdx);
-    }
-    const permNote = (gsheetPermSelect && gsheetPermSelect.value === 'EDIT')
-      ? 'đã mở quyền chỉnh sửa'
-      : 'đã mở quyền xem công khai';
-    submissionMessagePreview.value = `${msg.trimEnd()}\n\n📊 Link Google Sheet tổng hợp (${sheetTitle} - ${permNote}):\n${sheetUrl}`;
   }
 
   async function triggerCreateGoogleSheet({ isAuto = false } = {}) {
@@ -998,8 +1013,6 @@ git push -u origin main`;
       gsheetStatusSubtext.textContent = `Đã tạo "${result.title || title}" trên Google Drive`;
       btnCreateGsheetText.textContent = 'Tạo lại Google Sheet mới';
       if (btnCreateGsheet) btnCreateGsheet.classList.add('btn-gsheet-subtle');
-
-      appendSheetLinkToSubmissionMessage(result.url, result.title || title);
 
       // Lưu Google Sheet vào đầu lịch sử để copy lại bất cứ lúc nào
       saveToHistory({
@@ -2388,26 +2401,8 @@ Thumbs.db
     batchResultsBox.classList.remove('hidden');
     batchLinksContainer.innerHTML = '';
 
-    const subject = inputSubjectName.value.trim() || 'IT206';
-    const session = inputSessionNumber ? inputSessionNumber.value.trim() : 'Session2';
-    const studentName = inputStudentName.value.trim();
-    const studentId = inputStudentId.value.trim();
-    const now = new Date().toLocaleString('vi-VN');
-
     // Build plain links text (.git)
     const allGitLines = links.map(l => l.gitUrl).join('\n');
-
-    // Build teacher submission message
-    let teacherMsg = `Kính gửi Thầy/Cô,\n\nEm xin phép gửi danh sách link nộp bài tập môn ${subject} (${session}):\n`;
-    if (studentName) teacherMsg += `- Họ và tên: ${studentName}\n`;
-    if (studentId) teacherMsg += `- MSSV: ${studentId}\n`;
-    teacherMsg += `\nDanh sách các link bài tập:\n`;
-    links.forEach(l => {
-      teacherMsg += `- ${l.name}: ${l.gitUrl}\n`;
-    });
-    teacherMsg += `\nThời gian nộp: ${now}\nEm xin chân thành cảm ơn Thầy/Cô!`;
-
-    submissionMessagePreview.value = teacherMsg;
 
     // Render individual link rows with numbered badge & copy feedback
     links.forEach((l, idx) => {
@@ -2549,16 +2544,9 @@ Thumbs.db
       btnOpenRepo.href = newRepo.html_url;
 
       const subject = inputSubjectName.value.trim() || 'IT206';
-      const session = inputSessionNumber ? inputSessionNumber.value.trim() : 'Session2';
       const studentName = inputStudentName.value.trim();
       const studentId = inputStudentId.value.trim();
       const now = new Date().toLocaleString('vi-VN');
-
-      let singleMsg = `Kính gửi Thầy/Cô,\n\nEm xin phép gửi thông tin nộp bài tập:\n- Bài nộp: ${repoName} (${session})\n- Môn học: ${subject}\n`;
-      if (studentName) singleMsg += `- Họ và tên: ${studentName}\n`;
-      if (studentId) singleMsg += `- MSSV: ${studentId}\n`;
-      singleMsg += `- Link GitHub: ${repoGitUrl}\n- Thời gian nộp: ${now}\n\nEm xin chân thành cảm ơn Thầy/Cô!`;
-      submissionMessagePreview.value = singleMsg;
 
       saveToHistory({
         id: Date.now().toString(),
@@ -2614,12 +2602,6 @@ Thumbs.db
   btnCopyLink.addEventListener('click', () => {
     navigator.clipboard.writeText(finalRepoUrl.value).then(() => {
       showToast('Đã sao chép link GitHub vào Clipboard!', 'success');
-    });
-  });
-
-  btnCopyTemplate.addEventListener('click', () => {
-    navigator.clipboard.writeText(submissionMessagePreview.value).then(() => {
-      showToast('Đã sao chép mẫu tin nhắn nộp bài cho Thầy/Cô!', 'success');
     });
   });
 

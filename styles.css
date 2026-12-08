@@ -2260,32 +2260,43 @@ textarea::placeholder {
 
 .gsheet-config-row {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 10px;
+  align-items: end;
 }
 
 .gsheet-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
+  min-width: 0;
 }
-.gsheet-field label {
-  font-size: 0.72rem;
-  font-weight: 600;
+.gsheet-field label,
+.gsheet-field-label {
+  font-size: 0.73rem;
+  font-weight: 700;
   color: #065f46;
+  line-height: 1.3;
 }
 .gsheet-field input,
 .gsheet-field select {
-  padding: 6px 9px;
-  font-size: 0.8rem;
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-  border-color: #bbf7d0;
+  height: 38px;
+  padding: 0 11px;
+  font-size: 0.81rem;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(167, 243, 208, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 6px -3px rgba(16, 185, 129, 0.14);
 }
 .gsheet-field input:focus,
 .gsheet-field select:focus {
   border-color: var(--success);
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
 }
 
 .gsheet-mini-preview-wrap {
@@ -3683,6 +3694,7 @@ body.hud-no-glass .switch-row,
 body.hud-no-glass .mode-tabs,
 body.hud-no-glass .radio-pill-group,
 body.hud-no-glass .history-filter-bar,
+body.hud-no-glass .gsheet-perm-segmented,
 body.hud-no-glass .history-item,
 body.hud-no-glass .history-item-sheet,
 body.hud-no-glass .btn-history-open,
@@ -4392,6 +4404,84 @@ body.hud-no-glass .btn-history-copy {
 .history-filter-pill.active {
   background: transparent !important;
   box-shadow: none !important;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16);
+}
+
+/* Google Sheet Share Permission Liquid Glass Segmented Control */
+.gsheet-perm-segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  height: 38px;
+  padding: 3px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, rgba(209, 250, 229, 0.56) 0%, rgba(255, 255, 255, 0.72) 100%);
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  border: 1px solid rgba(167, 243, 208, 0.9);
+  box-shadow:
+    inset 0 1.5px 3px rgba(4, 120, 87, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 8px -4px rgba(16, 185, 129, 0.16);
+}
+
+.gsheet-perm-glider {
+  top: 3px;
+  bottom: 3px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.94) 0%, rgba(20, 184, 166, 0.94) 100%);
+  backdrop-filter: blur(14px) saturate(190%);
+  -webkit-backdrop-filter: blur(14px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1.5px 1.2px rgba(255, 255, 255, 0.68),
+    inset 0 -1.5px 3px rgba(4, 120, 87, 0.24),
+    0 5px 14px -3px rgba(16, 185, 129, 0.46);
+}
+.gsheet-perm-glider.is-edit {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.94) 0%, rgba(59, 130, 246, 0.94) 100%);
+  border-color: rgba(224, 231, 255, 0.62);
+  box-shadow:
+    inset 0 1.5px 1.2px rgba(255, 255, 255, 0.68),
+    inset 0 -1.5px 3px rgba(30, 58, 138, 0.24),
+    0 5px 14px -3px rgba(59, 130, 246, 0.46);
+}
+
+.gsheet-perm-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #065f46;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0 8px;
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 0.22s ease,
+    background 0.2s ease;
+}
+.gsheet-perm-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+.gsheet-perm-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.52);
+}
+.gsheet-perm-btn:active {
+  transform: scale(0.95);
+}
+.gsheet-perm-btn.active {
   color: #ffffff;
   text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16);
 }
