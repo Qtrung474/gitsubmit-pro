@@ -693,23 +693,25 @@ git push -u origin main</code></pre>
         <div class="token-guide-box gsheet-guide-box">
           <div class="guide-header-row">
             <h4>Hướng dẫn cài đặt 1 lần trong 60 giây:</h4>
-            <button type="button" id="btn-copy-apps-script" class="btn-sm-copy">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-              Copy Code Apps Script
-            </button>
           </div>
           <ol class="guide-steps">
             <li>Mở <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Google Apps Script (Tạo dự án mới)</a> bằng tài khoản Google của bạn.</li>
-            <li>Xóa toàn bộ code mặc định, <strong>dán code vừa copy</strong> vào rồi bấm <strong>Lưu (Ctrl+S)</strong>.</li>
+            <li>Bấm nút <strong>Copy Code Apps Script</strong> bên dưới, xóa toàn bộ code mặc định, dán vào rồi bấm <strong>Lưu (Ctrl+S)</strong>.</li>
             <li>Bấm nút xanh <strong>Triển khai</strong> ➔ <strong>Tùy chọn triển khai mới</strong> ➔ chọn biểu tượng bánh răng ⚙ ➔ <strong>Ứng dụng web</strong>.</li>
             <li><em>Thực thi bằng tên</em> chọn <code>Tôi</code>; <em>Người có quyền truy cập</em> chọn <code>Bất kỳ ai</code> ➔ bấm <strong>Triển khai</strong> và cấp quyền (nếu hiện cảnh báo, chọn <strong>Nâng cao ➔ Đi tới dự án ➔ Cho phép</strong>).</li>
             <li>Copy <strong>URL ứng dụng web</strong> (cuối link là <code>/exec</code>) dán vào ô trên và bấm <strong>Kiểm Tra & Lưu</strong>.</li>
           </ol>
 
-          <details class="script-code-details">
-            <summary>Xem mã nguồn Apps Script (v1.1)</summary>
-            <pre class="cli-code-block apps-script-preview"><code id="apps-script-code-preview"></code></pre>
-          </details>
+          <div class="script-code-section">
+            <details class="script-code-details">
+              <summary class="script-code-summary">Xem mã nguồn Apps Script (v1.1)</summary>
+              <pre class="cli-code-block apps-script-preview"><code id="apps-script-code-preview"></code></pre>
+            </details>
+            <button type="button" id="btn-copy-apps-script" class="btn-sm-copy script-copy-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              Copy Code Apps Script
+            </button>
+          </div>
         </div>
 
         <div id="gsheet-test-feedback" class="token-feedback hidden"></div>

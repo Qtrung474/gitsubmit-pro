@@ -2678,7 +2678,7 @@ textarea::placeholder {
 }
 
 .modal-container-wide {
-  max-width: 650px;
+  max-width: min(780px, 94vw);
 }
 
 @keyframes modal-scale {
@@ -2757,7 +2757,7 @@ textarea::placeholder {
 }
 
 .modal-body-scroll {
-  max-height: 70vh;
+  max-height: 76vh;
   overflow-y: auto;
 }
 
@@ -2831,23 +2831,36 @@ textarea::placeholder {
   font-weight: 600;
 }
 
-.script-code-details {
-  margin-top: 10px;
+.script-code-section {
+  position: relative;
+  margin-top: 12px;
   border-top: 1px solid var(--border-subtle);
-  padding-top: 10px;
+  padding-top: 12px;
+}
+.script-code-details {
+  width: 100%;
 }
 .script-code-details summary {
   cursor: pointer;
-  font-size: 0.77rem;
-  font-weight: 600;
+  font-size: 0.81rem;
+  font-weight: 700;
   color: var(--accent-cyan);
   user-select: none;
+  padding: 4px 180px 4px 0;
+  line-height: 1.5;
+}
+.script-copy-btn {
+  position: absolute;
+  top: 11px;
+  right: 0;
 }
 .apps-script-preview {
-  margin-top: 8px;
-  max-height: 190px;
-  overflow-y: auto;
-  font-size: 0.71rem;
+  margin-top: 10px;
+  max-height: 340px;
+  overflow: auto;
+  font-size: 0.78rem;
+  line-height: 1.62;
+  padding: 14px 16px;
 }
 
 .token-feedback {
