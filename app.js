@@ -1336,7 +1336,9 @@ git push -u origin main`;
     }
 
     batchTableCard.classList.remove('hidden');
-    batchItemCount.textContent = `${state.batchItems.length} bài tập được phát hiện`;
+    const totalFiles = state.batchItems.reduce((sum, it) => sum + it.files.length, 0);
+    const totalBytes = state.batchItems.reduce((sum, it) => sum + (it.totalSize || 0), 0);
+    batchItemCount.textContent = `${state.batchItems.length} bài tập • ${totalFiles} tệp tin (${formatBytes(totalBytes)})`;
     batchTableBody.innerHTML = '';
 
     const getFileIcon = (filename) => {
@@ -1349,13 +1351,15 @@ git push -u origin main`;
       if (['js', 'ts'].includes(ext)) return '📜';
       if (['html', 'css'].includes(ext)) return '🌐';
       if (['zip', 'rar', '7z'].includes(ext)) return '📦';
+      if (['md', 'txt'].includes(ext)) return '🗒️';
       return '📄';
     };
 
-    const userLoginText = state.user ? state.user.login : 'user';
+    const userLoginText = state.user ? state.user.login : 'username';
 
     state.batchItems.forEach((item, index) => {
-      const tr = document.createElement('tr');
+      const card = document.createElement('div');
+      card.className = `batch-item-card batch-item-${item.status}`;
 
       let statusBadge = '';
       if (item.status === 'pending') {
@@ -1365,55 +1369,57 @@ git push -u origin main`;
       } else if (item.status === 'done') {
         statusBadge = '<span class="batch-status-badge batch-status-done">✅ Đã xong</span>';
       } else if (item.status === 'error') {
-        const escapedErr = (item.errorMessage || 'Lỗi khi tạo repo hoặc tải file').replace(/"/g, '&quot;');
-        statusBadge = `
-          <div class="batch-status-error-wrap">
-            <span class="batch-status-badge batch-status-error" title="${escapedErr}">❌ Lỗi</span>
-            ${item.errorMessage ? `<div class="batch-status-err-msg" title="${escapedErr}">${item.errorMessage}</div>` : ''}
-          </div>
-        `;
+        statusBadge = '<span class="batch-status-badge batch-status-error">❌ Lỗi</span>';
       }
 
       const isMultiFile = item.files.length > 1;
       const fileIcon = isMultiFile ? '📁' : getFileIcon(item.files[0]?.path || item.name);
-      const fileMetaSubtitle = isMultiFile 
-        ? `${item.files.length} tệp tin (${formatBytes(item.totalSize)})`
-        : formatBytes(item.totalSize);
+      const fileMetaSubtitle = `${item.files.length} tệp tin • ${formatBytes(item.totalSize)}`;
 
-      let subfileChipsHtml = '';
-      if (isMultiFile) {
-        subfileChipsHtml = `
-          <div class="batch-files-sublist">
-            ${item.files.map(f => `<span class="batch-subfile-chip" title="${f.path}">${f.path}</span>`).join('')}
-          </div>
-        `;
-      }
-
-      tr.innerHTML = `
-        <td>
-          <div class="batch-file-info">
-            <span class="file-icon-badge">${fileIcon}</span>
-            <div>
-              <strong class="batch-file-name">${item.name}</strong>
-              <span class="batch-file-size">${fileMetaSubtitle}</span>
-              ${subfileChipsHtml}
-            </div>
-          </div>
-        </td>
-        <td>
-          <div class="repo-slug-wrap">
-            <span class="repo-owner-tag">@${userLoginText}/</span>
-            <input type="text" class="batch-row-input" value="${item.repoName}" data-index="${index}" title="Bạn có thể chỉnh sửa tên repo này nếu muốn (không chứa khoảng trắng)">
-          </div>
-        </td>
-        <td>${statusBadge}</td>
-        <td style="text-align: center;">
-          <button type="button" class="btn-icon btn-remove-batch-item" data-index="${index}" title="Xóa bài này khỏi danh sách">✕</button>
-        </td>
+      const subfileChipsHtml = `
+        <div class="batch-files-sublist">
+          ${item.files.map(f => {
+            const fIcon = getFileIcon(f.path);
+            const fSize = formatBytes(f.size || 0);
+            return `<span class="batch-subfile-chip" title="${f.path} (${fSize})">${fIcon} ${f.path}<small class="chip-size">${fSize}</small></span>`;
+          }).join('')}
+        </div>
       `;
 
-      // Cho phép sửa trực tiếp tên repo trên bảng
-      const inputEl = tr.querySelector('.batch-row-input');
+      const errorHtml = item.status === 'error' && item.errorMessage
+        ? `<div class="batch-item-error-banner">⚠️ ${item.errorMessage}</div>`
+        : '';
+
+      card.innerHTML = `
+        <div class="batch-card-top">
+          <div class="batch-file-info">
+            <span class="file-icon-badge">${fileIcon}</span>
+            <div class="batch-title-block">
+              <strong class="batch-file-name">${item.name}</strong>
+              <span class="batch-file-size">${fileMetaSubtitle}</span>
+            </div>
+          </div>
+          <div class="batch-card-right">
+            ${statusBadge}
+            <button type="button" class="btn-icon btn-remove-batch-item" data-index="${index}" title="Xóa bài này khỏi danh sách">✕</button>
+          </div>
+        </div>
+
+        <div class="batch-card-repo-row">
+          <span class="batch-repo-label">Repo GitHub:</span>
+          <div class="repo-slug-wrap">
+            <span class="repo-owner-tag">github.com/${userLoginText}/</span>
+            <input type="text" class="batch-row-input" value="${item.repoName}" data-index="${index}" title="Bấm để chỉnh sửa tên Repo trên GitHub (không chứa khoảng trắng)">
+            <span class="repo-suffix-tag">.git</span>
+          </div>
+        </div>
+
+        ${subfileChipsHtml}
+        ${errorHtml}
+      `;
+
+      // Cho phép sửa trực tiếp tên repo trên thẻ
+      const inputEl = card.querySelector('.batch-row-input');
       inputEl.addEventListener('input', (e) => {
         state.batchItems[index].repoName = e.target.value;
       });
@@ -1424,14 +1430,14 @@ git push -u origin main`;
       });
 
       // Xóa bài này khỏi danh sách
-      const btnRemove = tr.querySelector('.btn-remove-batch-item');
+      const btnRemove = card.querySelector('.btn-remove-batch-item');
       btnRemove.addEventListener('click', () => {
         state.batchItems.splice(index, 1);
         renderBatchTable();
         showToast(`Đã xóa ${item.name} khỏi danh sách`, 'info');
       });
 
-      batchTableBody.appendChild(tr);
+      batchTableBody.appendChild(card);
     });
   }
 

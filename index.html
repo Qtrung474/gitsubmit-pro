@@ -249,7 +249,7 @@
               </div>
             </div>
 
-            <!-- Batch Table List Preview -->
+            <!-- Batch Cards List Preview -->
             <div id="batch-table-card" class="batch-table-card hidden">
               <div class="batch-table-header">
                 <span class="badge-accent" id="batch-item-count">0 bài tập được phát hiện</span>
@@ -261,19 +261,7 @@
                   <button type="button" id="btn-clear-batch-files" class="btn-text-danger">Xóa tất cả</button>
                 </div>
               </div>
-              <div class="table-responsive">
-                <table class="batch-preview-table">
-                  <thead>
-                    <tr>
-                      <th>Bài tập</th>
-                      <th>Tên Repo sẽ tạo trên GitHub</th>
-                      <th>Trạng thái</th>
-                      <th style="width: 46px; text-align: center;">Xóa</th>
-                    </tr>
-                  </thead>
-                  <tbody id="batch-table-body"></tbody>
-                </table>
-              </div>
+              <div id="batch-table-body" class="batch-cards-list"></div>
             </div>
 
             <!-- Single Selected Files Preview List -->
