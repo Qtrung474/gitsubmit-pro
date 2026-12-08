@@ -91,7 +91,8 @@
 
         <!-- Mode Switcher Segmented Control -->
         <div class="workspace-top-bar">
-          <div class="mode-tabs">
+          <div class="mode-tabs" id="mode-tabs-group">
+            <span class="liquid-glider mode-glider" id="mode-tabs-glider" aria-hidden="true"></span>
             <button type="button" class="mode-tab active" id="tab-batch-mode">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
               <span>Nộp Hàng Loạt</span>
@@ -133,7 +134,8 @@
 
               <div class="form-group">
                 <label>Quyền hiển thị Repo</label>
-                <div class="radio-pill-group">
+                <div class="radio-pill-group" id="visibility-pill-group">
+                  <span class="liquid-glider radio-glider" id="visibility-glider" aria-hidden="true"></span>
                   <label class="radio-pill">
                     <input type="radio" name="repo-visibility" value="public" checked>
                     <span class="pill-content">
@@ -518,6 +520,7 @@
           </div>
 
           <div id="history-filter-bar" class="history-filter-bar hidden" role="tablist" aria-label="Lọc lịch sử">
+            <span class="liquid-glider history-glider" id="history-filter-glider" aria-hidden="true"></span>
             <button type="button" class="history-filter-pill active" data-filter="all">Tất cả</button>
             <button type="button" class="history-filter-pill" data-filter="sheet">Google Sheet</button>
             <button type="button" class="history-filter-pill" data-filter="git">GitHub Repo</button>

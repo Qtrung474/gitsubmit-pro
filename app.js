@@ -172,6 +172,83 @@ document.addEventListener('DOMContentLoaded', () => {
     '.DS_Store', 'Thumbs.db', 'dist/', 'build/'
   ];
 
+  // --- Smooth Liquid Glass Glider & Modal Motion Helpers ---
+  const modeTabsGlider = document.getElementById('mode-tabs-glider');
+  const visibilityGlider = document.getElementById('visibility-glider');
+  const historyFilterGlider = document.getElementById('history-filter-glider');
+
+  function moveGlider(gliderEl, targetEl, instant = false) {
+    if (!gliderEl || !targetEl || !targetEl.offsetWidth) return;
+    if (instant) {
+      gliderEl.style.transition = 'none';
+    }
+    gliderEl.style.width = `${targetEl.offsetWidth}px`;
+    gliderEl.style.transform = `translate3d(${targetEl.offsetLeft}px, 0, 0)`;
+    if (instant) {
+      void gliderEl.offsetWidth;
+      gliderEl.style.transition = '';
+    }
+  }
+
+  function syncVisibilityGlider(instant = false) {
+    const checked = document.querySelector('input[name="repo-visibility"]:checked');
+    if (!checked || !visibilityGlider) return;
+    const pillLabel = checked.closest('.radio-pill');
+    visibilityGlider.classList.toggle('is-private', checked.value === 'private');
+    moveGlider(visibilityGlider, pillLabel, instant);
+  }
+
+  function syncModeTabsGlider(instant = false) {
+    const activeTab = state.currentMode === 'single' ? tabSingleMode : tabBatchMode;
+    moveGlider(modeTabsGlider, activeTab, instant);
+  }
+
+  function syncHistoryFilterGlider(instant = false) {
+    const activePill = document.querySelector('.history-filter-pill.active');
+    if (activePill && historyFilterGlider) {
+      moveGlider(historyFilterGlider, activePill, instant);
+    }
+  }
+
+  document.querySelectorAll('input[name="repo-visibility"]').forEach(radio => {
+    radio.addEventListener('change', () => syncVisibilityGlider(false));
+  });
+
+  window.addEventListener('resize', () => {
+    syncModeTabsGlider(true);
+    syncVisibilityGlider(true);
+    syncHistoryFilterGlider(true);
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      syncModeTabsGlider(true);
+      syncVisibilityGlider(true);
+      syncHistoryFilterGlider(true);
+    });
+  }
+
+  function openModalSmooth(modalEl) {
+    if (!modalEl) return;
+    if (modalEl._closeTimer) {
+      clearTimeout(modalEl._closeTimer);
+      modalEl._closeTimer = null;
+    }
+    modalEl.classList.remove('hidden');
+    void modalEl.offsetWidth;
+    modalEl.classList.add('is-open');
+  }
+
+  function closeModalSmooth(modalEl) {
+    if (!modalEl || modalEl.classList.contains('hidden')) return;
+    modalEl.classList.remove('is-open');
+    if (modalEl._closeTimer) clearTimeout(modalEl._closeTimer);
+    modalEl._closeTimer = setTimeout(() => {
+      modalEl.classList.add('hidden');
+      modalEl._closeTimer = null;
+    }, 230);
+  }
+
   // --- Mode Switching ---
   function setMode(mode) {
     state.currentMode = mode;
@@ -200,6 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
         filesSummaryCard.classList.remove('hidden');
       }
     }
+    requestAnimationFrame(() => syncModeTabsGlider(false));
     updateCliCommandsPreview();
   }
 
@@ -385,6 +463,11 @@ git push -u origin main`;
     updateGsheetConnectionUI();
     updateProfileSummaryPill();
     setWorkflowStep(1);
+    requestAnimationFrame(() => {
+      syncModeTabsGlider(true);
+      syncVisibilityGlider(true);
+      syncHistoryFilterGlider(true);
+    });
 
     if (appsScriptCodePreview) {
       appsScriptCodePreview.textContent = gsheetClient.getAppsScriptTemplate();
@@ -475,10 +558,10 @@ git push -u origin main`;
     }
 
     function openAppearance() {
-      if (appearanceModal) appearanceModal.classList.remove('hidden');
+      openModalSmooth(appearanceModal);
     }
     function closeAppearance() {
-      if (appearanceModal) appearanceModal.classList.add('hidden');
+      closeModalSmooth(appearanceModal);
     }
 
     if (btnAppearanceModal) btnAppearanceModal.addEventListener('click', openAppearance);
@@ -598,12 +681,12 @@ git push -u origin main`;
   function openTokenModal() {
     inputPatToken.value = state.token;
     tokenFeedback.classList.add('hidden');
-    tokenModal.classList.remove('hidden');
-    inputPatToken.focus();
+    openModalSmooth(tokenModal);
+    setTimeout(() => inputPatToken.focus(), 60);
   }
 
   function closeTokenModal() {
-    tokenModal.classList.add('hidden');
+    closeModalSmooth(tokenModal);
   }
 
   btnQuickToken.addEventListener('click', openTokenModal);
@@ -691,13 +774,12 @@ git push -u origin main`;
     selectGsheetTitleFormat.value = gsheetClient.titleFormat || 'session';
     gsheetTestFeedback.classList.add('hidden');
     btnDisconnectGsheet.classList.toggle('hidden', !gsheetClient.isConfigured());
-    gsheetModal.classList.remove('hidden');
-    inputGsheetUrl.focus();
+    openModalSmooth(gsheetModal);
+    setTimeout(() => inputGsheetUrl.focus(), 60);
   }
 
   function closeGsheetModal() {
-    if (!gsheetModal) return;
-    gsheetModal.classList.add('hidden');
+    closeModalSmooth(gsheetModal);
   }
 
   if (btnGsheetModal) btnGsheetModal.addEventListener('click', openGsheetModal);
@@ -2419,6 +2501,7 @@ Thumbs.db
     pill.addEventListener('click', () => {
       currentHistoryFilter = pill.dataset.filter || 'all';
       historyFilterPills.forEach(p => p.classList.toggle('active', p === pill));
+      syncHistoryFilterGlider(false);
       renderHistory();
     });
   });
@@ -2439,6 +2522,9 @@ Thumbs.db
 
     if (historyFilterBar) {
       historyFilterBar.classList.toggle('hidden', count === 0);
+      if (count > 0) {
+        requestAnimationFrame(() => syncHistoryFilterGlider(true));
+      }
     }
 
     if (!state.history || state.history.length === 0) {
