@@ -63,24 +63,6 @@
   <!-- Main Container -->
   <main class="container app-main">
 
-    <!-- Compact Workflow Overview Strip -->
-    <div class="workflow-strip" aria-label="Quy trình 3 bước">
-      <div class="strip-step active" id="stepper-step-1">
-        <span class="strip-num">1</span>
-        <span>Nhập môn & Session</span>
-      </div>
-      <span class="strip-arrow">→</span>
-      <div class="strip-step" id="stepper-step-2">
-        <span class="strip-num">2</span>
-        <span>Kéo thả thư mục / file bài tập</span>
-      </div>
-      <span class="strip-arrow">→</span>
-      <div class="strip-step" id="stepper-step-3">
-        <span class="strip-num">3</span>
-        <span>Tạo Repo GitHub & Google Sheet công khai</span>
-      </div>
-    </div>
-
     <!-- Token Setup Banner (if no token) -->
     <section id="token-banner" class="token-alert-banner">
       <div class="banner-icon-box">
@@ -566,6 +548,42 @@ git remote add origin https://github.com/USER/REPO.git
 git push -u origin main</code></pre>
           </div>
         </details>
+
+        <!-- Compact 3-Step Workflow Guide Card (Right Column) -->
+        <div class="card workflow-guide-card" aria-label="Quy trình 3 bước">
+          <div class="card-header-compact workflow-guide-header">
+            <div class="cli-title">
+              <span class="card-mini-icon card-mini-icon-emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              </span>
+              <h3>Quy Trình Nộp Bài Nhanh</h3>
+            </div>
+          </div>
+
+          <div class="workflow-steps-vertical">
+            <div class="strip-step active" id="stepper-step-1">
+              <span class="strip-num">1</span>
+              <div class="step-copy">
+                <strong>Nhập môn &amp; Session</strong>
+                <span>Chọn mã môn học, buổi học và quyền Public/Private</span>
+              </div>
+            </div>
+            <div class="strip-step" id="stepper-step-2">
+              <span class="strip-num">2</span>
+              <div class="step-copy">
+                <strong>Kéo thả thư mục / file bài tập</strong>
+                <span>Tự động gom bài và đặt tên Repo chuẩn từng bài</span>
+              </div>
+            </div>
+            <div class="strip-step" id="stepper-step-3">
+              <span class="strip-num">3</span>
+              <div class="step-copy">
+                <strong>Tạo Repo GitHub &amp; Google Sheet</strong>
+                <span>Lấy ngay link .git và link Google Sheet công khai</span>
+              </div>
+            </div>
+          </div>
+        </div>
 
       </aside>
     </div>
