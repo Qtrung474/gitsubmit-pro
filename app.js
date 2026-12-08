@@ -1331,6 +1331,256 @@ git push -u origin main`;
     }
   }
 
+  // --- Authentic Programming Language & File Type SVG Icons ---
+  function getFileIconSvg(filename, size = 16) {
+    const lower = (filename || '').toLowerCase();
+    const ext = lower.includes('.') ? lower.split('.').pop() : '';
+    const s = `width="${size}" height="${size}" class="lang-icon-svg"`;
+
+    // Python (.py, .ipynb) — official two-snake blue & yellow emblem
+    if (['py', 'pyw', 'ipynb'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Python">
+        <path fill="#3776AB" d="M11.9 2C7.4 2 7.8 3.9 7.8 3.9l.01 2.04h4.18v.61H6.15S3.3 6.23 3.3 10.7c0 4.46 2.48 4.3 2.48 4.3h1.48v-2.07s-.08-2.48 2.44-2.48h4.15s2.34.04 2.34-2.26V4.38S16.54 2 11.9 2zm-2.3 1.38a.76.76 0 1 1 0 1.52.76.76 0 0 1 0-1.52z"/>
+        <path fill="#FFD43B" d="M12.1 22c4.5 0 4.1-1.9 4.1-1.9l-.01-2.04h-4.18v-.61h5.84s2.85.32 2.85-4.15c0-4.46-2.48-4.3-2.48-4.3h-1.48v2.07s.08 2.48-2.44 2.48h-4.15s-2.34-.04-2.34 2.26v3.81S7.46 22 12.1 22zm2.3-1.38a.76.76 0 1 1 0-1.52.76.76 0 0 1 0-1.52z"/>
+      </svg>`;
+    }
+
+    // C (.c, .h) — classic blue hexagon C emblem
+    if (['c', 'h'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="C">
+        <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#283593"/>
+        <polygon points="12,2 21,7 21,17 12,22" fill="#3949AB" opacity="0.55"/>
+        <path fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" d="M15.4 9.2a4.4 4.4 0 1 0 0 5.6"/>
+      </svg>`;
+    }
+
+    // C++ (.cpp, .cc, .cxx, .hpp) — classic blue hexagon C++ emblem
+    if (['cpp', 'cc', 'cxx', 'hpp', 'hh'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="C++">
+        <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#00599C"/>
+        <polygon points="12,2 21,7 21,17 12,22" fill="#004482" opacity="0.45"/>
+        <path fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" d="M12.6 9.3a3.7 3.7 0 1 0 0 5.4"/>
+        <path fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" d="M14.2 12h2.4M15.4 10.8v2.4M17.4 12h2.4M18.6 10.8v2.4"/>
+      </svg>`;
+    }
+
+    // C# (.cs) — purple hexagon C#
+    if (ext === 'cs') {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="C#">
+        <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#68217A"/>
+        <text x="12" y="15.2" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="9.5">C#</text>
+      </svg>`;
+    }
+
+    // Java (.java)
+    if (ext === 'java') {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Java">
+        <rect width="24" height="24" rx="6" fill="#EA2D2E"/>
+        <path fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" d="M7 14h8v2a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-2zM15 14h1.5a1.5 1.5 0 0 1 0 3H15M9.5 10.5c0-1.5 1.5-1.5 1.5-3M12.8 10.5c0-1.5 1.5-1.5 1.5-3"/>
+      </svg>`;
+    }
+
+    // JavaScript (.js, .mjs, .cjs)
+    if (['js', 'mjs', 'cjs'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="JavaScript">
+        <rect width="24" height="24" rx="5" fill="#F7DF1E"/>
+        <text x="13" y="18.2" text-anchor="middle" fill="#1E293B" font-family="Arial,sans-serif" font-weight="800" font-size="11.5">JS</text>
+      </svg>`;
+    }
+
+    // TypeScript (.ts)
+    if (ext === 'ts') {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="TypeScript">
+        <rect width="24" height="24" rx="5" fill="#3178C6"/>
+        <text x="12.5" y="18" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="11">TS</text>
+      </svg>`;
+    }
+
+    // React (.jsx, .tsx)
+    if (['jsx', 'tsx'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="React">
+        <circle cx="12" cy="12" r="2.2" fill="#06B6D4"/>
+        <ellipse cx="12" cy="12" rx="9" ry="3.6" fill="none" stroke="#06B6D4" stroke-width="1.6"/>
+        <ellipse cx="12" cy="12" rx="9" ry="3.6" fill="none" stroke="#06B6D4" stroke-width="1.6" transform="rotate(60 12 12)"/>
+        <ellipse cx="12" cy="12" rx="9" ry="3.6" fill="none" stroke="#06B6D4" stroke-width="1.6" transform="rotate(120 12 12)"/>
+      </svg>`;
+    }
+
+    // HTML (.html, .htm)
+    if (['html', 'htm'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="HTML5">
+        <path fill="#E34F26" d="M3 2l1.6 18L12 22l7.4-2L21 2H3z"/>
+        <text x="12" y="16.5" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="12">5</text>
+      </svg>`;
+    }
+
+    // CSS / SCSS (.css, .scss, .sass)
+    if (['css', 'scss', 'sass'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="CSS3">
+        <path fill="#1572B6" d="M3 2l1.6 18L12 22l7.4-2L21 2H3z"/>
+        <text x="12" y="16.5" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="12">3</text>
+      </svg>`;
+    }
+
+    // PHP (.php)
+    if (ext === 'php') {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="PHP">
+        <ellipse cx="12" cy="12" rx="10.5" ry="7.2" fill="#777BB4"/>
+        <text x="12" y="14.6" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="7.8">php</text>
+      </svg>`;
+    }
+
+    // Go (.go)
+    if (ext === 'go') {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Go">
+        <rect width="24" height="24" rx="6" fill="#00ADD8"/>
+        <text x="12" y="15.8" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="10">Go</text>
+      </svg>`;
+    }
+
+    // Rust (.rs)
+    if (ext === 'rs') {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Rust">
+        <circle cx="12" cy="12" r="10" fill="#DEA584" stroke="#9A3412" stroke-width="1.6"/>
+        <text x="12" y="15.8" text-anchor="middle" fill="#431407" font-family="Arial,sans-serif" font-weight="800" font-size="10.5">Rs</text>
+      </svg>`;
+    }
+
+    // Kotlin / Swift / Dart
+    if (['kt', 'kts'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Kotlin">
+        <rect width="24" height="24" rx="5" fill="#7F52FF"/>
+        <text x="12" y="16" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="10.5">Kt</text>
+      </svg>`;
+    }
+    if (ext === 'swift') {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Swift">
+        <rect width="24" height="24" rx="6" fill="#F05138"/>
+        <text x="12" y="16" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="10.5">Sw</text>
+      </svg>`;
+    }
+    if (ext === 'dart') {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Dart">
+        <rect width="24" height="24" rx="6" fill="#0175C2"/>
+        <text x="12" y="15.8" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="9.5">Da</text>
+      </svg>`;
+    }
+
+    // SQL / DB
+    if (['sql', 'db', 'sqlite'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="SQL">
+        <ellipse cx="12" cy="6" rx="8" ry="3.2" fill="#0284C7"/>
+        <path fill="#0EA5E9" d="M4 6v12c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V6c0 1.8-3.6 3.2-8 3.2S4 7.8 4 6z"/>
+        <path fill="none" stroke="#ffffff" stroke-width="1.3" d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
+      </svg>`;
+    }
+
+    // JSON
+    if (ext === 'json') {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="JSON">
+        <rect width="24" height="24" rx="5" fill="#F59E0B"/>
+        <text x="12" y="15.8" text-anchor="middle" fill="#ffffff" font-family="monospace" font-weight="800" font-size="12">{}</text>
+      </svg>`;
+    }
+
+    // Markdown (.md)
+    if (['md', 'markdown'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Markdown">
+        <rect x="2" y="4" width="20" height="16" rx="4" fill="#334155"/>
+        <path fill="#ffffff" d="M5.5 15.5v-7h2l2.1 2.7 2.1-2.7h2v7h-1.8v-4.2l-2.3 2.9-2.3-2.9v4.2H5.5zm11.2 0l-2.5-3.2h1.6V8.5h1.8v3.8h1.6l-2.5 3.2z"/>
+      </svg>`;
+    }
+
+    // Word (.doc, .docx)
+    if (['doc', 'docx'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Word">
+        <rect width="24" height="24" rx="5" fill="#2563EB"/>
+        <text x="12" y="16.5" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="12">W</text>
+      </svg>`;
+    }
+
+    // Excel / CSV
+    if (['xls', 'xlsx', 'csv'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Excel">
+        <rect width="24" height="24" rx="5" fill="#059669"/>
+        <text x="12" y="16.5" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="12">X</text>
+      </svg>`;
+    }
+
+    // PowerPoint
+    if (['ppt', 'pptx'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="PowerPoint">
+        <rect width="24" height="24" rx="5" fill="#EA580C"/>
+        <text x="12" y="16.5" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="12">P</text>
+      </svg>`;
+    }
+
+    // PDF
+    if (ext === 'pdf') {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="PDF">
+        <rect width="24" height="24" rx="5" fill="#DC2626"/>
+        <text x="12" y="15.2" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="8">PDF</text>
+      </svg>`;
+    }
+
+    // Images
+    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Image">
+        <rect width="24" height="24" rx="5" fill="#8B5CF6"/>
+        <circle cx="8.5" cy="8.5" r="2" fill="#FDE68A"/>
+        <path fill="#ffffff" d="M4 18l5-5.5 3.5 3.8 2.5-2.8L20 18H4z"/>
+      </svg>`;
+    }
+
+    // Archives
+    if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Archive">
+        <rect width="24" height="24" rx="5" fill="#D97706"/>
+        <path fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" d="M12 5v14M9 8h6M9 12h6M9 16h6"/>
+      </svg>`;
+    }
+
+    // Shell / Script
+    if (['sh', 'bat', 'ps1'].includes(ext)) {
+      return `<svg ${s} viewBox="0 0 24 24" aria-label="Shell">
+        <rect width="24" height="24" rx="5" fill="#0F172A"/>
+        <path fill="none" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 8l4 4-4 4M12 16h6"/>
+      </svg>`;
+    }
+
+    // Default clean file icon
+    return `<svg ${s} viewBox="0 0 24 24" aria-label="File">
+      <path fill="#E2E8F0" stroke="#64748B" stroke-width="1.6" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/>
+      <polyline fill="none" stroke="#64748B" stroke-width="1.6" points="14 2 14 7 19 7"/>
+      <line x1="8" y1="12" x2="16" y2="12" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="8" y1="16" x2="13" y2="16" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  // Nhận diện ngôn ngữ lập trình chính trong 1 thư mục bài tập (ví dụ có .py -> icon Python)
+  function getAssignmentBadgeIconSvg(files, size = 20) {
+    const codeExts = ['py', 'pyw', 'ipynb', 'c', 'h', 'cpp', 'cc', 'cxx', 'hpp', 'cs', 'java', 'ts', 'tsx', 'js', 'jsx', 'html', 'css', 'php', 'go', 'rs', 'kt', 'swift', 'dart', 'sql'];
+    const counts = {};
+    for (const f of (files || [])) {
+      const p = (f.path || '').toLowerCase();
+      const ext = p.includes('.') ? p.split('.').pop() : '';
+      if (codeExts.includes(ext)) {
+        counts[ext] = (counts[ext] || 0) + 1;
+      }
+    }
+    const topExt = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+    if (topExt) {
+      return getFileIconSvg(`file.${topExt}`, size);
+    }
+    if (files && files.length === 1) {
+      return getFileIconSvg(files[0].path, size);
+    }
+    return `<svg width="${size}" height="${size}" class="lang-icon-svg" viewBox="0 0 24 24" aria-label="Folder">
+      <path fill="#F59E0B" d="M3 6a2 2 0 0 1 2-2h4.6l2 2.4H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/>
+      <path fill="#FBBF24" d="M3 9h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/>
+    </svg>`;
+  }
+
   function renderBatchTable() {
     if (state.batchItems.length === 0) {
       batchTableCard.classList.add('hidden');
@@ -1342,20 +1592,6 @@ git push -u origin main`;
     const totalBytes = state.batchItems.reduce((sum, it) => sum + (it.totalSize || 0), 0);
     batchItemCount.textContent = `${state.batchItems.length} bài tập • ${totalFiles} tệp tin (${formatBytes(totalBytes)})`;
     batchTableBody.innerHTML = '';
-
-    const getFileIcon = (filename) => {
-      const ext = filename.split('.').pop().toLowerCase();
-      if (['docx', 'doc'].includes(ext)) return '📝';
-      if (['pdf'].includes(ext)) return '📕';
-      if (['cpp', 'c', 'h'].includes(ext)) return '⚡';
-      if (['java'].includes(ext)) return '☕';
-      if (['py'].includes(ext)) return '🐍';
-      if (['js', 'ts'].includes(ext)) return '📜';
-      if (['html', 'css'].includes(ext)) return '🌐';
-      if (['zip', 'rar', '7z'].includes(ext)) return '📦';
-      if (['md', 'txt'].includes(ext)) return '🗒️';
-      return '📄';
-    };
 
     const userLoginText = state.user ? state.user.login : 'username';
 
@@ -1374,16 +1610,15 @@ git push -u origin main`;
         statusBadge = '<span class="batch-status-badge batch-status-error">❌ Lỗi</span>';
       }
 
-      const isMultiFile = item.files.length > 1;
-      const fileIcon = isMultiFile ? '📁' : getFileIcon(item.files[0]?.path || item.name);
+      const fileIconHtml = getAssignmentBadgeIconSvg(item.files, 20);
       const fileMetaSubtitle = `${item.files.length} tệp tin • ${formatBytes(item.totalSize)}`;
 
       const subfileChipsHtml = `
         <div class="batch-files-sublist">
           ${item.files.map(f => {
-            const fIcon = getFileIcon(f.path);
+            const fIconHtml = getFileIconSvg(f.path, 15);
             const fSize = formatBytes(f.size || 0);
-            return `<span class="batch-subfile-chip" title="${f.path} (${fSize})">${fIcon} ${f.path}<small class="chip-size">${fSize}</small></span>`;
+            return `<span class="batch-subfile-chip" title="${f.path} (${fSize})">${fIconHtml}<span class="chip-filename">${f.path}</span><small class="chip-size">${fSize}</small></span>`;
           }).join('')}
         </div>
       `;
@@ -1395,7 +1630,7 @@ git push -u origin main`;
       card.innerHTML = `
         <div class="batch-card-top">
           <div class="batch-file-info">
-            <span class="file-icon-badge">${fileIcon}</span>
+            <span class="file-icon-badge">${fileIconHtml}</span>
             <div class="batch-title-block">
               <strong class="batch-file-name">${item.name}</strong>
               <span class="batch-file-size">${fileMetaSubtitle}</span>
@@ -1521,7 +1756,7 @@ git push -u origin main`;
       const row = document.createElement('div');
       row.className = 'tree-file-item';
       row.innerHTML = `
-        <span class="tree-file-path">📄 ${item.path}</span>
+        <span class="tree-file-path">${getFileIconSvg(item.path, 15)}<span>${item.path}</span></span>
         <span class="tree-file-size">${formatBytes(item.file.size || 0)}</span>
       `;
       filesTreeList.appendChild(row);
