@@ -203,13 +203,13 @@ body.bg-minimal .background-glow {
 }
 
 /* Header Appearance Button & HUD Modal Styles */
-.btn-appearance-header {
+.btn-secondary.btn-appearance-header {
   background: linear-gradient(135deg, #f5f3ff 0%, #fdf2f8 100%);
   border-color: #ddd6fe;
   color: #6d28d9;
   box-shadow: 0 2px 6px rgba(139, 92, 246, 0.14);
 }
-.btn-appearance-header:hover {
+.btn-secondary.btn-appearance-header:hover {
   background: linear-gradient(135deg, #ede9fe 0%, #fce7f3 100%);
   border-color: #c4b5fd;
   color: #5b21b6;
