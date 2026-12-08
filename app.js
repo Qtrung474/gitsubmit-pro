@@ -145,6 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('stepper-step-3')
   ];
   const profileSummaryPill = document.getElementById('student-profile-pill');
+  const singleRepoSummaryPill = document.getElementById('single-repo-summary-pill');
   const historyCountPill = document.getElementById('history-count-badge');
 
   // Batch Result Elements
@@ -352,6 +353,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const username = state.user ? state.user.login : 'Qtrung474';
     const repo = inputRepoName.value.trim() || 'Bai1_Session2_IT206';
     const student = inputStudentName.value.trim() || '';
+
+    if (singleRepoSummaryPill) {
+      singleRepoSummaryPill.textContent = repo;
+    }
 
     const commitMsg = student ? `Nop bai ${repo} - ${student}` : `Nop bai ${repo}`;
 
@@ -1722,12 +1727,20 @@ git push -u origin main`;
       const allShareTop = validItems.every(it => it.segments[0] === topDir);
       if (allShareTop) {
         stripPrefixLen = 1;
-        // Cập nhật gợi ý tên bài tập nếu chưa đặt
+        // Cập nhật tên bài tự động theo tên thư mục
         const cleanTop = cleanBaseFileName(topDir);
         if (cleanTop) {
           currentSelectedExerciseType = cleanTop;
           updateRepoNameSuggestion();
         }
+      }
+    } else if (validItems.length >= 1) {
+      // Nếu kéo thả file đơn lẻ (ví dụ Bai2.py hoặc main.py + README.md), tự lấy tên file code làm tên bài
+      const mainCode = validItems.find(it => !['readme.md', '.gitignore', 'license'].includes(it.file.name.toLowerCase())) || validItems[0];
+      const cleanSingle = cleanBaseFileName(mainCode.file.name);
+      if (cleanSingle) {
+        currentSelectedExerciseType = cleanSingle;
+        updateRepoNameSuggestion();
       }
     }
 

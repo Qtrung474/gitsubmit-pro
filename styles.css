@@ -3991,6 +3991,19 @@ body.hud-no-glass .radio-pill-group {
   color: var(--text-main);
 }
 
+.single-repo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.single-repo-pill {
+  font-family: var(--font-mono);
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-color: #c7d2fe;
+}
+
 .hidden {
   display: none !important;
 }

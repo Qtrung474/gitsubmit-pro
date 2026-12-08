@@ -152,34 +152,44 @@
               </div>
             </div>
 
-            <!-- Single Mode Only Fields -->
-            <div id="single-mode-fields" class="single-mode-fields hidden">
-              <div class="preset-pills-wrap">
-                <span class="preset-label">Chọn nhanh tên bài:</span>
-                <div class="preset-pills">
-                  <button type="button" class="preset-pill active" data-type="Bai1">Bai1</button>
-                  <button type="button" class="preset-pill" data-type="Bai2">Bai2</button>
-                  <button type="button" class="preset-pill" data-type="Bai3">Bai3</button>
-                  <button type="button" class="preset-pill" data-type="Bai4">Bai4</button>
-                  <button type="button" class="preset-pill" data-type="BTTH">BTTH</button>
-                  <button type="button" class="preset-pill" data-type="Assignment">Assignment</button>
-                </div>
-              </div>
+            <!-- Single Mode Only Fields (Collapsible, auto-named from uploaded file/folder) -->
+            <details id="single-mode-fields" class="profile-accordion single-repo-accordion hidden">
+              <summary class="profile-accordion-summary">
+                <span class="profile-summary-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>
+                  <span>Tùy chỉnh tên Repository GitHub</span>
+                </span>
+                <span id="single-repo-summary-pill" class="profile-summary-pill single-repo-pill">Tự đặt theo tên bài</span>
+              </summary>
 
-              <div class="form-group">
-                <div class="repo-name-header">
-                  <label for="repo-name">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="input-icon"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>
-                    Tên Repository GitHub
-                  </label>
-                  <button type="button" id="btn-regen-name" class="btn-text-action">Khôi phục tên mẫu</button>
+              <div class="profile-accordion-body single-repo-body">
+                <div class="preset-pills-wrap">
+                  <span class="preset-label">Chọn nhanh tên bài:</span>
+                  <div class="preset-pills">
+                    <button type="button" class="preset-pill active" data-type="Bai1">Bai1</button>
+                    <button type="button" class="preset-pill" data-type="Bai2">Bai2</button>
+                    <button type="button" class="preset-pill" data-type="Bai3">Bai3</button>
+                    <button type="button" class="preset-pill" data-type="Bai4">Bai4</button>
+                    <button type="button" class="preset-pill" data-type="BTTH">BTTH</button>
+                    <button type="button" class="preset-pill" data-type="Assignment">Assignment</button>
+                  </div>
                 </div>
-                <div class="input-prefix-wrapper">
-                  <span class="input-prefix" id="repo-prefix-preview">github.com/username/</span>
-                  <input type="text" id="repo-name" class="input-with-prefix" value="Bai1_Session2_IT206" placeholder="Bai1_Session2_IT206">
+
+                <div class="form-group">
+                  <div class="repo-name-header">
+                    <label for="repo-name">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="input-icon"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>
+                      Tên Repository GitHub
+                    </label>
+                    <button type="button" id="btn-regen-name" class="btn-text-action">Khôi phục tên mẫu</button>
+                  </div>
+                  <div class="input-prefix-wrapper">
+                    <span class="input-prefix" id="repo-prefix-preview">github.com/username/</span>
+                    <input type="text" id="repo-name" class="input-with-prefix" value="Bai1_Session2_IT206" placeholder="Bai1_Session2_IT206">
+                  </div>
                 </div>
               </div>
-            </div>
+            </details>
 
             <!-- Collapsible Student Profile & Repo Description (Auto-saved, keeps form clean) -->
             <details class="profile-accordion" id="profile-accordion">
