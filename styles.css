@@ -4,8 +4,8 @@
    ========================================================================== */
 
 :root {
-  --font-main: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-main: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Be Vietnam Pro', monospace;
 
   /* Surface & Border Palette */
   --bg-canvas: #f5f7fb;
@@ -71,6 +71,16 @@ body {
   overflow-x: hidden;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+button,
+input,
+select,
+textarea,
+optgroup {
+  font-family: inherit;
 }
 
 /* Soft Ambient Background */
@@ -1387,9 +1397,10 @@ textarea::placeholder {
 .switch-info small code {
   background: #ffffff;
   color: var(--success-dark);
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-main);
+  font-weight: 600;
   border: 1px solid #bbf7d0;
 }
 
@@ -2469,10 +2480,10 @@ textarea::placeholder {
 .guide-steps code {
   color: #0369a1;
   background: #e0f2fe;
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-family: var(--font-main);
+  font-size: 0.76rem;
   font-weight: 600;
 }
 
