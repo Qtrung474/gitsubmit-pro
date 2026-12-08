@@ -3280,6 +3280,393 @@ textarea::placeholder {
   opacity: 0;
 }
 
+/* ==========================================================================
+   Apple iOS 26 Liquid Glass Effect Layer
+   Specular glass rims, elastic droplet toggles, refractive segmented pills
+   ========================================================================== */
+
+/* 1. Liquid Glass Floating Surfaces (Header, Cards, Modals, Toasts) */
+.app-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.62) 100%);
+  backdrop-filter: blur(26px) saturate(195%);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 -1px 0 rgba(15, 23, 42, 0.05),
+    0 8px 28px -12px rgba(15, 23, 42, 0.12);
+}
+
+.card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.68) 100%);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.04),
+    0 18px 42px -14px rgba(30, 41, 59, 0.13),
+    0 0 0 1px rgba(15, 23, 42, 0.04);
+}
+
+.modal-container {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.84) 100%);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    0 28px 64px -14px rgba(15, 23, 42, 0.28);
+}
+
+.toast {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.68) 100%);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.06),
+    0 16px 36px -8px rgba(15, 23, 42, 0.18);
+}
+
+/* 2. iOS 26 Liquid Glass Toggle Switches (Elastic Droplet Thumb) */
+.toggle-switch {
+  width: 52px;
+  height: 28px;
+  min-width: 52px;
+}
+
+.toggle-slider {
+  background: linear-gradient(180deg, rgba(148, 163, 184, 0.38) 0%, rgba(203, 213, 225, 0.52) 100%);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 2px 5px rgba(15, 23, 42, 0.14),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.65),
+    0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: background 0.32s ease, box-shadow 0.32s ease, border-color 0.32s ease;
+}
+
+.toggle-slider::before {
+  width: 25px;
+  height: 20px;
+  left: 3px;
+  top: 3px;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.92) 52%, rgba(226, 232, 240, 0.86) 100%);
+  border: 0.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
+    inset 0 -1.5px 2.5px rgba(15, 23, 42, 0.08),
+    0 3px 8px rgba(15, 23, 42, 0.2),
+    0 1px 2px rgba(15, 23, 42, 0.12);
+  transition:
+    transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* Signature iPhone Liquid Glass stretch on press */
+.toggle-switch:active .toggle-slider::before {
+  width: 31px;
+  background: radial-gradient(circle at 40% 30%, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.55) 100%);
+  backdrop-filter: blur(8px);
+}
+.toggle-switch:active input:checked + .toggle-slider::before {
+  transform: translateX(13px);
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.86) 0%, rgba(14, 165, 233, 0.9) 100%);
+  border-color: rgba(191, 219, 254, 0.85);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.48),
+    inset 0 -2px 5px rgba(30, 64, 175, 0.25),
+    0 4px 14px -2px rgba(59, 130, 246, 0.45);
+}
+
+.toggle-switch-emerald input:checked + .toggle-slider {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.88) 0%, rgba(20, 184, 166, 0.92) 100%);
+  border-color: rgba(167, 243, 208, 0.88);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 5px rgba(4, 120, 87, 0.26),
+    0 4px 14px -2px rgba(16, 185, 129, 0.48);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(19px);
+}
+
+/* 3. Liquid Glass Mode Switcher & Public/Private Segmented Controls */
+.mode-tabs {
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0.52) 0%, rgba(241, 245, 249, 0.65) 100%);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 15px;
+  padding: 5px;
+  box-shadow:
+    inset 0 1.5px 4px rgba(15, 23, 42, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.8),
+    0 4px 12px -4px rgba(15, 23, 42, 0.06);
+}
+
+.mode-tab {
+  position: relative;
+  overflow: hidden;
+  border-radius: 11px;
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.2s ease;
+}
+.mode-tab:active {
+  transform: scale(0.97);
+}
+.mode-tab.active {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.88) 0%, rgba(59, 130, 246, 0.9) 55%, rgba(14, 165, 233, 0.88) 100%);
+  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.62),
+    inset 0 -1.5px 3px rgba(30, 58, 138, 0.22),
+    0 8px 18px -4px rgba(59, 130, 246, 0.45);
+}
+.mode-tab.active::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 48% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.radio-pill-group {
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0.52) 0%, rgba(241, 245, 249, 0.66) 100%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 12px;
+  padding: 3px;
+  box-shadow:
+    inset 0 1.5px 4px rgba(15, 23, 42, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.radio-pill .pill-content {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  transition:
+    transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.24s ease,
+    box-shadow 0.24s ease,
+    color 0.2s ease;
+}
+.radio-pill:active .pill-content {
+  transform: scale(0.95);
+}
+.radio-pill input[type="radio"]:checked + .pill-content::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 48% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+.radio-pill input[type="radio"][value="public"]:checked + .pill-content {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.9) 0%, rgba(99, 102, 241, 0.9) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -1.5px 3px rgba(30, 64, 175, 0.22),
+    0 5px 14px -3px rgba(59, 130, 246, 0.45);
+}
+.radio-pill input[type="radio"][value="private"]:checked + .pill-content {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.9) 0%, rgba(124, 58, 237, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -1.5px 3px rgba(91, 33, 182, 0.22),
+    0 5px 14px -3px rgba(139, 92, 246, 0.45);
+}
+
+/* 4. Liquid Glass Header Pills & Action Buttons */
+.btn-secondary,
+.user-badge {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.05),
+    0 4px 12px -4px rgba(15, 23, 42, 0.1);
+}
+.btn-secondary:active {
+  transform: scale(0.96);
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, rgba(238, 242, 255, 0.78) 0%, rgba(224, 242, 254, 0.74) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+.btn-secondary.btn-gsheet-header {
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.82) 0%, rgba(209, 250, 229, 0.76) 100%);
+  border: 1px solid rgba(167, 243, 208, 0.85);
+}
+.btn-secondary.btn-appearance-header {
+  background: linear-gradient(135deg, rgba(245, 243, 255, 0.82) 0%, rgba(253, 242, 248, 0.78) 100%);
+  border: 1px solid rgba(221, 214, 254, 0.88);
+}
+.user-badge {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 250, 252, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+}
+
+/* Liquid Glass Glossy Buttons (Primary, Picker, Google Sheet, Copy, Open) */
+.btn-magic-submit,
+.btn-picker,
+.btn-picker-secondary,
+.btn-gsheet-primary,
+.btn-gsheet-copy,
+.btn-primary,
+.btn-copy,
+.btn-open,
+.btn-xs {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.btn-magic-submit:active:not(:disabled),
+.btn-picker:active,
+.btn-picker-secondary:active,
+.btn-gsheet-primary:active:not(:disabled),
+.btn-gsheet-copy:active,
+.btn-primary:active,
+.btn-copy:active,
+.btn-open:active,
+.btn-xs:active {
+  transform: scale(0.975);
+}
+
+.btn-magic-submit {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.92) 0%, rgba(59, 130, 246, 0.92) 52%, rgba(6, 182, 212, 0.9) 100%);
+  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.62),
+    inset 0 -2px 5px rgba(15, 23, 42, 0.18),
+    0 12px 26px -6px rgba(59, 130, 246, 0.5);
+}
+.btn-magic-submit::before,
+.btn-picker::before,
+.btn-gsheet-primary::before,
+.btn-primary::before,
+.btn-copy::before,
+.btn-gsheet-copy::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 46% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.02) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.btn-picker,
+.btn-primary,
+.btn-copy {
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
+    inset 0 -1.5px 3px rgba(30, 58, 138, 0.2),
+    0 6px 16px -4px rgba(59, 130, 246, 0.42);
+}
+
+.btn-gsheet-primary,
+.btn-gsheet-copy {
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
+    inset 0 -1.5px 3px rgba(4, 120, 87, 0.22),
+    0 6px 16px -4px rgba(16, 185, 129, 0.44);
+}
+
+.btn-picker-secondary,
+.btn-open,
+.btn-xs {
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.05),
+    0 3px 10px -3px rgba(14, 165, 233, 0.16);
+}
+
+/* Liquid Glass Switch Rows & Preset Pills */
+.switch-row {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(248, 250, 252, 0.6) 100%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    0 4px 14px -6px rgba(15, 23, 42, 0.08);
+}
+
+.switch-row-featured {
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.82) 0%, rgba(209, 250, 229, 0.58) 100%);
+  border-color: rgba(167, 243, 208, 0.88);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    0 6px 18px -8px rgba(16, 185, 129, 0.22);
+}
+
+.switch-row-featured.is-disabled {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(241, 245, 249, 0.58) 100%);
+  border-color: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
+    0 4px 12px -6px rgba(15, 23, 42, 0.07);
+}
+
+.preset-pill {
+  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.preset-pill.active {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.92), rgba(59, 130, 246, 0.92));
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.58),
+    0 4px 12px -2px rgba(59, 130, 246, 0.42);
+}
+
+/* Respect HUD Toggle: Solid Mode if user disables Glassmorphism */
+body.hud-no-glass .card,
+body.hud-no-glass .app-header,
+body.hud-no-glass .modal-container,
+body.hud-no-glass .switch-row,
+body.hud-no-glass .mode-tabs,
+body.hud-no-glass .radio-pill-group {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
 .hidden {
   display: none !important;
 }
