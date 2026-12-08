@@ -210,6 +210,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function syncHistoryFilterGlider(instant = false) {
     const activePill = document.querySelector('.history-filter-pill.active');
     if (activePill && historyFilterGlider) {
+      const filterType = activePill.dataset.filter || 'all';
+      historyFilterGlider.classList.toggle('is-sheet', filterType === 'sheet');
+      historyFilterGlider.classList.toggle('is-git', filterType === 'git');
       moveGlider(historyFilterGlider, activePill, instant);
     }
   }
@@ -2633,10 +2636,12 @@ Thumbs.db
 
   historyFilterPills.forEach(pill => {
     pill.addEventListener('click', () => {
-      currentHistoryFilter = pill.dataset.filter || 'all';
+      const nextFilter = pill.dataset.filter || 'all';
+      if (nextFilter === currentHistoryFilter) return;
+      currentHistoryFilter = nextFilter;
       historyFilterPills.forEach(p => p.classList.toggle('active', p === pill));
       syncHistoryFilterGlider(false);
-      renderHistory();
+      renderHistory({ skipGliderSync: true });
     });
   });
 
@@ -2647,7 +2652,7 @@ Thumbs.db
     renderHistory();
   }
 
-  function renderHistory() {
+  function renderHistory({ skipGliderSync = false } = {}) {
     const count = state.history ? state.history.length : 0;
     if (historyCountPill) {
       historyCountPill.textContent = String(count);
@@ -2656,7 +2661,7 @@ Thumbs.db
 
     if (historyFilterBar) {
       historyFilterBar.classList.toggle('hidden', count === 0);
-      if (count > 0) {
+      if (count > 0 && !skipGliderSync) {
         requestAnimationFrame(() => syncHistoryFilterGlider(true));
       }
     }
