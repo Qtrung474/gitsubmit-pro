@@ -2693,18 +2693,26 @@ Thumbs.db
       return;
     }
 
-    const sheetIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="9" x2="9" y2="21"></line></svg>';
-    const gitIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><line x1="6" y1="9" x2="6" y2="21"></line></svg>';
+    const sheetIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="9" x2="9" y2="21"></line></svg>';
+    const gitIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><line x1="6" y1="9" x2="6" y2="21"></line></svg>';
     const clockIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+    const copyIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+    const checkIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    const externalIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>';
 
     filtered.forEach(item => {
       const card = document.createElement('div');
       const isSheetItem = Boolean(item.sheetUrl);
       card.className = `history-item ${isSheetItem ? 'history-item-sheet' : 'history-item-git'}`;
       const openHref = isSheetItem ? item.sheetUrl : item.repoUrl.replace('.git', '');
-      const cleanTitle = (item.repoName || item.assignment || '').replace(/^📊\s*/, '');
-      const copyBtnLabel = isSheetItem ? 'Copy Sheet' : 'Copy Link';
+      const rawTitle = (item.repoName || item.assignment || '').replace(/^📊\s*/, '');
+      const cleanTitle = isSheetItem ? rawTitle.replace(/^Google Sheet:\s*/i, '') : rawTitle;
+      const compactDate = String(item.date || '').replace(/(\d{1,2}:\d{2}):\d{2}/, '$1');
       const copyBtnClass = isSheetItem ? 'btn-xs btn-history-copy history-sheet-btn' : 'btn-xs btn-history-copy';
+      const openBtnClass = isSheetItem ? 'btn-history-open is-sheet' : 'btn-history-open is-git';
+      const typeTagHtml = isSheetItem
+        ? '<span class="history-kind-tag kind-sheet">Sheet</span>'
+        : '';
 
       card.innerHTML = `
         <div class="history-item-left">
@@ -2712,26 +2720,32 @@ Thumbs.db
             ${isSheetItem ? sheetIconSvg : gitIconSvg}
           </span>
           <div class="history-item-info">
-            <span class="history-item-title" title="${cleanTitle}">${cleanTitle}</span>
+            <div class="history-title-row">
+              <span class="history-item-title" title="${rawTitle}">${cleanTitle}</span>
+              ${typeTagHtml}
+            </div>
             <div class="history-item-meta">
-              <span class="history-meta-time">${clockIconSvg} ${item.date}</span>
-              <a href="${openHref}" target="_blank" rel="noopener" class="history-meta-link ${isSheetItem ? 'link-sheet' : 'link-git'}">${isSheetItem ? 'Mở Sheet ↗' : 'Mở Repo ↗'}</a>
+              <span class="history-meta-time">${clockIconSvg} ${compactDate}</span>
             </div>
           </div>
         </div>
         <div class="history-item-actions">
-          <button type="button" class="${copyBtnClass}" data-url="${item.repoUrl}" title="${isSheetItem ? 'Copy Link Google Sheet' : 'Copy Link .git'}">${copyBtnLabel}</button>
+          <a href="${openHref}" target="_blank" rel="noopener" class="${openBtnClass}" title="${isSheetItem ? 'Mở Google Sheet' : 'Mở Repo trên GitHub'}" aria-label="${isSheetItem ? 'Mở Google Sheet' : 'Mở Repo trên GitHub'}">
+            ${externalIconSvg}
+          </a>
+          <button type="button" class="${copyBtnClass}" data-url="${item.repoUrl}" title="${isSheetItem ? 'Copy Link Google Sheet' : 'Copy Link .git'}">
+            ${copyIconSvg}<span>Copy</span>
+          </button>
         </div>
       `;
 
       const copyBtn = card.querySelector('.btn-history-copy');
       copyBtn.addEventListener('click', () => {
         navigator.clipboard.writeText(item.repoUrl).then(() => {
-          const orig = copyBtn.textContent;
-          copyBtn.textContent = '✓ Đã copy';
+          copyBtn.innerHTML = `${checkIconSvg}<span>Đã copy</span>`;
           copyBtn.classList.add('is-copied');
           setTimeout(() => {
-            copyBtn.textContent = orig;
+            copyBtn.innerHTML = `${copyIconSvg}<span>Copy</span>`;
             copyBtn.classList.remove('is-copied');
           }, 1400);
           showToast(isSheetItem ? 'Đã sao chép link Google Sheet!' : `Đã sao chép link ${cleanTitle}`, 'success');

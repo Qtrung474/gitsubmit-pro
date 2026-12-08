@@ -2575,12 +2575,15 @@ textarea::placeholder {
 .history-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: 360px;
+  gap: 9px;
+  max-height: 410px;
   overflow-y: auto;
+  padding: 2px 5px 8px 2px;
+  margin: -2px -5px -8px -2px;
 }
 
 .history-item {
+  flex-shrink: 0;
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -2600,26 +2603,54 @@ textarea::placeholder {
 .history-item-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.history-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
 }
 
 .history-item-title {
-  font-size: 0.83rem;
+  font-size: 0.84rem;
   font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
   color: var(--text-main);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.history-kind-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+.history-kind-tag.kind-sheet {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
 .history-item-meta {
-  font-size: 0.71rem;
+  font-size: 0.72rem;
+  line-height: 1.3;
   color: var(--text-dim);
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .history-item-actions {
@@ -2627,15 +2658,6 @@ textarea::placeholder {
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-}
-
-.history-sheet-btn {
-  background: var(--success-soft) !important;
-  border-color: #86efac !important;
-  color: var(--success-dark) !important;
-}
-.history-sheet-btn:hover {
-  background: #d1fae5 !important;
 }
 
 /* Collapsible Git CLI Card */
@@ -3663,6 +3685,7 @@ body.hud-no-glass .radio-pill-group,
 body.hud-no-glass .history-filter-bar,
 body.hud-no-glass .history-item,
 body.hud-no-glass .history-item-sheet,
+body.hud-no-glass .btn-history-open,
 body.hud-no-glass .btn-history-copy {
   background: #ffffff;
   backdrop-filter: none;
@@ -3936,29 +3959,29 @@ body.hud-no-glass .btn-history-copy {
 .history-item {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(248, 250, 252, 0.56) 100%);
-  backdrop-filter: blur(18px) saturate(195%);
-  -webkit-backdrop-filter: blur(18px) saturate(195%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  flex-shrink: 0;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.86) 0%, rgba(248, 250, 252, 0.68) 100%);
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  border: 1px solid rgba(226, 232, 240, 0.86);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 2px rgba(15, 23, 42, 0.04),
-    0 6px 18px -8px rgba(15, 23, 42, 0.1),
-    0 0 0 1px rgba(148, 163, 184, 0.1);
-  padding: 11px 13px;
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.03),
+    0 4px 14px -8px rgba(15, 23, 42, 0.12);
+  padding: 12px 14px;
   border-radius: 15px;
-  animation: history-item-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: history-item-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
   transition:
-    transform 0.26s cubic-bezier(0.22, 1.2, 0.36, 1),
+    transform 0.25s cubic-bezier(0.22, 1.2, 0.36, 1),
     background 0.24s ease,
     border-color 0.24s ease,
-    box-shadow 0.26s ease;
+    box-shadow 0.25s ease;
 }
 .history-item::before {
   content: "";
   position: absolute;
-  inset: 0 0 54% 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%);
+  inset: 0 0 56% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0) 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -3967,37 +3990,34 @@ body.hud-no-glass .btn-history-copy {
   z-index: 1;
 }
 .history-item:hover {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(238, 242, 255, 0.74) 100%);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.96) 0%, rgba(238, 242, 255, 0.72) 100%);
   border-color: rgba(165, 180, 252, 0.85);
-  transform: translateY(-2px);
+  transform: translateY(-1.5px);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    0 12px 24px -10px rgba(79, 70, 229, 0.24),
-    0 0 0 1px rgba(129, 140, 248, 0.2);
+    0 10px 22px -10px rgba(79, 70, 229, 0.24);
 }
 
 .history-item-sheet {
-  background: linear-gradient(145deg, rgba(236, 253, 245, 0.82) 0%, rgba(240, 253, 250, 0.62) 55%, rgba(255, 255, 255, 0.72) 100%);
-  border-color: rgba(167, 243, 208, 0.88);
+  background: linear-gradient(145deg, rgba(236, 253, 245, 0.78) 0%, rgba(255, 255, 255, 0.82) 68%);
+  border-color: rgba(167, 243, 208, 0.82);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 2px rgba(4, 120, 87, 0.04),
-    0 6px 18px -8px rgba(16, 185, 129, 0.16),
-    0 0 0 1px rgba(52, 211, 153, 0.12);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 2px rgba(4, 120, 87, 0.03),
+    0 4px 14px -8px rgba(16, 185, 129, 0.16);
 }
 .history-item-sheet:hover {
-  background: linear-gradient(145deg, rgba(236, 253, 245, 0.94) 0%, rgba(209, 250, 229, 0.7) 100%);
-  border-color: rgba(110, 231, 183, 0.95);
+  background: linear-gradient(145deg, rgba(236, 253, 245, 0.94) 0%, rgba(209, 250, 229, 0.65) 100%);
+  border-color: rgba(110, 231, 183, 0.92);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    0 12px 24px -10px rgba(16, 185, 129, 0.28),
-    0 0 0 1px rgba(52, 211, 153, 0.24);
+    0 10px 22px -10px rgba(16, 185, 129, 0.26);
 }
 
 .history-item-left {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   min-width: 0;
   flex: 1;
 }
@@ -4005,23 +4025,23 @@ body.hud-no-glass .btn-history-copy {
 .history-type-badge {
   position: relative;
   overflow: hidden;
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  border-radius: 11px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.56);
-  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
 }
 .history-type-badge::before {
   content: "";
   position: absolute;
-  inset: 0 0 48% 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 100%);
+  inset: 0 0 50% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 100%);
   pointer-events: none;
 }
 .history-item:hover .history-type-badge {
@@ -4030,66 +4050,134 @@ body.hud-no-glass .btn-history-copy {
 .history-type-badge svg {
   position: relative;
   z-index: 1;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 .history-type-badge.type-sheet {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(20, 184, 166, 0.94));
+  background: linear-gradient(145deg, rgba(209, 250, 229, 0.92) 0%, rgba(167, 243, 208, 0.68) 100%);
+  color: #059669;
+  border: 1px solid rgba(110, 231, 183, 0.72);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
-    inset 0 -1.5px 3px rgba(4, 120, 87, 0.24),
-    0 6px 14px -3px rgba(16, 185, 129, 0.45);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    0 4px 12px -4px rgba(16, 185, 129, 0.3);
 }
 .history-type-badge.type-git {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.92), rgba(14, 165, 233, 0.94));
+  background: linear-gradient(145deg, rgba(224, 231, 255, 0.94) 0%, rgba(199, 210, 254, 0.72) 100%);
+  color: #4f46e5;
+  border: 1px solid rgba(165, 180, 252, 0.72);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
-    inset 0 -1.5px 3px rgba(30, 58, 138, 0.24),
-    0 6px 14px -3px rgba(59, 130, 246, 0.44);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    0 4px 12px -4px rgba(79, 70, 229, 0.28);
 }
 
-/* Liquid Glass Copy Sheet / Copy Link Pills */
-.btn-history-copy {
-  position: relative;
-  overflow: hidden;
-  border-radius: 10px;
-  padding: 6px 12px;
-  font-weight: 700;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(238, 242, 255, 0.84) 48%, rgba(224, 242, 254, 0.78) 100%);
-  backdrop-filter: blur(16px) saturate(190%);
-  -webkit-backdrop-filter: blur(16px) saturate(190%);
-  border: 1px solid rgba(191, 219, 254, 0.92);
-  color: #1d4ed8;
+/* Aligned Liquid Glass Action Cluster ([↗] + [Copy]) */
+.btn-history-open {
+  width: 31px;
+  height: 31px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.8) 100%);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  color: var(--text-muted);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
-    inset 0 -1px 2px rgba(30, 64, 175, 0.06),
-    0 4px 12px -4px rgba(59, 130, 246, 0.22);
+    0 3px 8px -4px rgba(15, 23, 42, 0.14);
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-.btn-history-copy:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(224, 231, 255, 0.92) 50%, rgba(186, 230, 253, 0.86) 100%);
-  border-color: rgba(147, 197, 253, 0.95);
-  color: #1e40af;
+.btn-history-open svg {
+  width: 14px;
+  height: 14px;
+}
+.btn-history-open.is-git:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(224, 231, 255, 0.9) 100%);
+  border-color: rgba(165, 180, 252, 0.95);
+  color: #4f46e5;
   transform: translateY(-1px);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    0 7px 16px -5px rgba(59, 130, 246, 0.34);
+    0 5px 12px -4px rgba(79, 70, 229, 0.28);
+}
+.btn-history-open.is-sheet {
+  border-color: rgba(167, 243, 208, 0.9);
+  color: #059669;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(236, 253, 245, 0.84) 100%);
+}
+.btn-history-open.is-sheet:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(209, 250, 229, 0.92) 100%);
+  border-color: rgba(110, 231, 183, 0.98);
+  color: #047857;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    0 5px 12px -4px rgba(16, 185, 129, 0.3);
+}
+.btn-history-open:active {
+  transform: scale(0.92);
+}
+
+.btn-history-copy {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 78px;
+  height: 31px;
+  border-radius: 9px;
+  padding: 0 11px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(238, 242, 255, 0.86) 52%, rgba(224, 242, 254, 0.8) 100%);
+  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  border: 1px solid rgba(191, 219, 254, 0.92);
+  color: #3730a3;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 2px rgba(30, 64, 175, 0.05),
+    0 3px 10px -4px rgba(79, 70, 229, 0.22);
+}
+.btn-history-copy svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+.btn-history-copy:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(224, 231, 255, 0.94) 55%, rgba(199, 210, 254, 0.86) 100%);
+  border-color: rgba(165, 180, 252, 0.98);
+  color: #312e81;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    0 6px 14px -5px rgba(79, 70, 229, 0.34);
 }
 .btn-history-copy.history-sheet-btn {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(236, 253, 245, 0.86) 48%, rgba(209, 250, 229, 0.78) 100%);
-  border-color: rgba(167, 243, 208, 0.94);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(236, 253, 245, 0.88) 52%, rgba(209, 250, 229, 0.82) 100%);
+  border-color: rgba(167, 243, 208, 0.95);
   color: #047857;
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
-    inset 0 -1px 2px rgba(4, 120, 87, 0.06),
-    0 4px 12px -4px rgba(16, 185, 129, 0.24);
+    inset 0 -1px 2px rgba(4, 120, 87, 0.05),
+    0 3px 10px -4px rgba(16, 185, 129, 0.24);
 }
 .btn-history-copy.history-sheet-btn:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(209, 250, 229, 0.92) 50%, rgba(167, 243, 208, 0.86) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(209, 250, 229, 0.94) 55%, rgba(167, 243, 208, 0.88) 100%);
   border-color: rgba(110, 231, 183, 0.98);
   color: #065f46;
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    0 7px 16px -5px rgba(16, 185, 129, 0.35);
+    0 6px 14px -5px rgba(16, 185, 129, 0.35);
 }
 
 .history-meta-time {
