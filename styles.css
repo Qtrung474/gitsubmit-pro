@@ -3965,6 +3965,32 @@ body.hud-no-glass .radio-pill-group {
   color: #ffffff !important;
 }
 
+.lang-icon-svg {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.tree-file-path {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.batch-subfile-chip {
+  padding: 4px 9px;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.chip-filename {
+  font-weight: 500;
+  color: var(--text-main);
+}
+
 .hidden {
   display: none !important;
 }
