@@ -565,9 +565,9 @@ git push -u origin main`;
       guide: true,
       cli: true,
       compact: false,
-      brightness: 94,
-      warmth: 8,
-      saturation: 92
+      brightness: 100,
+      warmth: 0,
+      saturation: 100
     };
 
     function clampNum(val, min, max, fallback) {
@@ -641,19 +641,22 @@ git push -u origin main`;
       );
 
       if (comfortOverlay) {
-        const bFactor = brightness / 100;
-        const wFactor = warmth / 100;
-        const r = Math.round(255 * bFactor);
-        const g = Math.round(255 * bFactor * (1 - wFactor * 0.16));
-        const b = Math.round(255 * bFactor * (1 - wFactor * 0.38));
+        const dimAlpha = Math.max(0, (100 - brightness) / 100);
+        const warmAlpha = Math.max(0, (warmth / 100) * 0.38);
+        const isNeutralColor = dimAlpha === 0 && warmAlpha === 0;
 
-        const isNeutralColor = brightness === 100 && warmth === 0;
         if (isNeutralColor) {
           comfortOverlay.style.display = 'none';
           comfortOverlay.style.backgroundColor = 'transparent';
         } else {
+          const totalWeight = dimAlpha + warmAlpha;
+          const warmWeight = totalWeight > 0 ? warmAlpha / totalWeight : 0;
+          const r = Math.round(15 + warmWeight * 225);
+          const g = Math.round(23 + warmWeight * 135);
+          const b = Math.round(42 - warmWeight * 22);
+          const alpha = Math.min(0.42, dimAlpha + warmAlpha * 0.68);
           comfortOverlay.style.display = 'block';
-          comfortOverlay.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+          comfortOverlay.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
         }
       }
     }
