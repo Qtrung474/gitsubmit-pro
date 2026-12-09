@@ -230,7 +230,58 @@
 
             <div id="batch-mode-banner" class="batch-mode-banner">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-              <span>Kéo thả thư mục <code>Session</code> hoặc nhiều thư mục/file bài tập — app tự gom file cùng thư mục vào chung 1 Repo và bỏ qua file rác.</span>
+              <span>Kéo thả thư mục <code>Session</code> hoặc gắn sẵn thư mục học tập bên dưới để bấm chọn buổi (<code>ss4</code>...) không cần kéo thả.</span>
+            </div>
+
+            <!-- Linked Local Workspace Folder (1-Click Load Without Drag & Drop) -->
+            <div id="workspace-sync-bar" class="workspace-sync-bar">
+              <!-- Unlinked State -->
+              <div id="workspace-unlinked-view" class="workspace-unlinked-view">
+                <div class="workspace-sync-info">
+                  <span class="workspace-sync-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><path d="M12 11v6"></path><path d="M9 14h6"></path></svg>
+                  </span>
+                  <div>
+                    <strong>Gắn thư mục học tập (khỏi cần kéo thả)</strong>
+                    <small>Chọn thư mục chứa <code>ss1</code>, <code>ss2</code>, <code>ss4</code>... lần sau chỉ cần bấm chọn buổi là nạp luôn</small>
+                  </div>
+                </div>
+                <button type="button" id="btn-link-workspace" class="btn-xs btn-workspace-primary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                  Gắn Thư Mục
+                </button>
+              </div>
+
+              <!-- Linked State -->
+              <div id="workspace-linked-view" class="workspace-linked-view hidden">
+                <div class="workspace-linked-header">
+                  <div class="workspace-linked-title">
+                    <span class="badge-live-dot"></span>
+                    <span class="workspace-folder-label">Đã gắn: <strong id="workspace-root-name">BaiTap</strong></span>
+                    <span id="workspace-subfolder-count" class="workspace-count-pill">0 buổi</span>
+                  </div>
+                  <div class="workspace-linked-actions">
+                    <button type="button" id="btn-refresh-workspace" class="btn-xs btn-workspace-sub" title="Quét lại thư mục mới nhất">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                      Quét mới
+                    </button>
+                    <button type="button" id="btn-change-workspace" class="btn-xs btn-workspace-sub" title="Đổi sang thư mục khác">Đổi</button>
+                    <button type="button" id="btn-unlink-workspace" class="btn-icon-remove" title="Gỡ liên kết thư mục">&times;</button>
+                  </div>
+                </div>
+
+                <!-- Reconnect Prompt after Browser Restart -->
+                <div id="workspace-reconnect-row" class="workspace-reconnect-row hidden">
+                  <span>Bấm 1 lần để Chrome cho phép đọc lại thư mục <strong id="workspace-reconnect-name">BaiTap</strong>:</span>
+                  <button type="button" id="btn-reconnect-workspace" class="btn-xs btn-workspace-primary">Mở quyền &amp; Quét ngay</button>
+                </div>
+
+                <!-- Discovered Session/Assignment Folder Chips -->
+                <div id="workspace-folders-wrap" class="workspace-folders-wrap hidden">
+                  <div class="workspace-chips-label">Bấm vào buổi học để nạp bài ngay:</div>
+                  <div id="workspace-folder-chips" class="workspace-folder-chips"></div>
+                </div>
+              </div>
             </div>
 
             <div id="drop-zone" class="drop-zone">

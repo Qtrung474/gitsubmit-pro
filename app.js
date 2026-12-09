@@ -493,6 +493,7 @@ git push -u origin main`;
 
     setMode('batch'); // Default to batch mode as requested
     initBackgroundTheme();
+    initWorkspaceSync();
     updateRepoNameSuggestion();
     renderHistory();
     updateGsheetConnectionUI();
@@ -1325,6 +1326,351 @@ git push -u origin main`;
     }
   }
 
+  // --- Linked Local Workspace Folder (File System Access API + IndexedDB) ---
+  function detectSessionFromSegment(seg) {
+    if (!seg) return '';
+    const trimmed = String(seg).trim();
+    const ssMatch = trimmed.match(/^ss[_\s-]*(\d+)$/i);
+    if (ssMatch) return `Session${ssMatch[1]}`;
+    const fullMatch = trimmed.match(/(Session|Buoi|Lab|BTVN)[_\s-]*(\d+)/i);
+    if (fullMatch) {
+      const prefix = fullMatch[1].charAt(0).toUpperCase() + fullMatch[1].slice(1).toLowerCase();
+      return `${prefix}${fullMatch[2]}`;
+    }
+    return '';
+  }
+
+  function initWorkspaceSync() {
+    const syncBar = document.getElementById('workspace-sync-bar');
+    if (!syncBar) return;
+
+    if (typeof window.showDirectoryPicker !== 'function') {
+      syncBar.classList.add('hidden');
+      return;
+    }
+
+    const unlinkedView = document.getElementById('workspace-unlinked-view');
+    const linkedView = document.getElementById('workspace-linked-view');
+    const rootNameEl = document.getElementById('workspace-root-name');
+    const subfolderCountEl = document.getElementById('workspace-subfolder-count');
+    const reconnectRow = document.getElementById('workspace-reconnect-row');
+    const reconnectNameEl = document.getElementById('workspace-reconnect-name');
+    const foldersWrap = document.getElementById('workspace-folders-wrap');
+    const chipsContainer = document.getElementById('workspace-folder-chips');
+
+    const btnLink = document.getElementById('btn-link-workspace');
+    const btnRefresh = document.getElementById('btn-refresh-workspace');
+    const btnChange = document.getElementById('btn-change-workspace');
+    const btnUnlink = document.getElementById('btn-unlink-workspace');
+    const btnReconnect = document.getElementById('btn-reconnect-workspace');
+
+    const WORKSPACE_DB = 'gitsubmit_workspace_db';
+    const WORKSPACE_STORE = 'handles';
+    const WORKSPACE_KEY = 'root_workspace_dir';
+    const SKIP_DIRS = new Set([
+      'node_modules', '.git', '.vs', '.idea', 'bin', 'obj',
+      '__pycache__', 'dist', 'build', '.venv', 'venv', '.next', '.cache'
+    ]);
+
+    let rootDirHandle = null;
+    let activeFolderName = '';
+    let isLoadingFolder = false;
+
+    function openWorkspaceDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB unavailable'));
+          return;
+        }
+        const req = indexedDB.open(WORKSPACE_DB, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(WORKSPACE_STORE)) {
+            db.createObjectStore(WORKSPACE_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveWorkspaceHandle(handle) {
+      try {
+        const db = await openWorkspaceDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(WORKSPACE_STORE, 'readwrite');
+          tx.objectStore(WORKSPACE_STORE).put(handle, WORKSPACE_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (err) {
+        console.warn('Could not persist workspace handle:', err);
+      }
+    }
+
+    async function loadWorkspaceHandle() {
+      try {
+        const db = await openWorkspaceDb();
+        const handle = await new Promise((resolve, reject) => {
+          const tx = db.transaction(WORKSPACE_STORE, 'readonly');
+          const req = tx.objectStore(WORKSPACE_STORE).get(WORKSPACE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        return handle;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function clearWorkspaceHandle() {
+      try {
+        const db = await openWorkspaceDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(WORKSPACE_STORE, 'readwrite');
+          tx.objectStore(WORKSPACE_STORE).delete(WORKSPACE_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (err) {
+        // Ignore
+      }
+    }
+
+    async function verifyPermission(handle, requestIfNeeded = false) {
+      if (!handle) return false;
+      try {
+        const opts = { mode: 'read' };
+        if ((await handle.queryPermission(opts)) === 'granted') return true;
+        if (requestIfNeeded && (await handle.requestPermission(opts)) === 'granted') return true;
+        return false;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function showUnlinkedUI() {
+      rootDirHandle = null;
+      activeFolderName = '';
+      unlinkedView.classList.remove('hidden');
+      linkedView.classList.add('hidden');
+      reconnectRow.classList.add('hidden');
+      foldersWrap.classList.add('hidden');
+      chipsContainer.innerHTML = '';
+    }
+
+    function showLinkedLockedUI(name) {
+      unlinkedView.classList.add('hidden');
+      linkedView.classList.remove('hidden');
+      rootNameEl.textContent = name;
+      reconnectNameEl.textContent = name;
+      subfolderCountEl.textContent = 'Chờ xác nhận';
+      reconnectRow.classList.remove('hidden');
+      foldersWrap.classList.add('hidden');
+    }
+
+    async function collectFilesFromDirectoryHandle(dirHandle, prefixPath = '') {
+      const collected = [];
+      for await (const [name, entry] of dirHandle.entries()) {
+        if (entry.kind === 'directory') {
+          if (name.startsWith('.') || SKIP_DIRS.has(name.toLowerCase())) continue;
+          const nextPrefix = prefixPath ? `${prefixPath}/${name}` : name;
+          const subFiles = await collectFilesFromDirectoryHandle(entry, nextPrefix);
+          collected.push(...subFiles);
+        } else if (entry.kind === 'file') {
+          const fullPath = prefixPath ? `${prefixPath}/${name}` : name;
+          if (isPathIgnored(fullPath)) continue;
+          try {
+            const file = await entry.getFile();
+            collected.push({ file, fullPath });
+          } catch (err) {
+            console.warn('Skip unreadable file:', fullPath, err);
+          }
+        }
+      }
+      return collected;
+    }
+
+    async function loadDirectoryIntoApp(dirHandle, folderLabel, isRootLoad = false) {
+      if (isLoadingFolder) return;
+      isLoadingFolder = true;
+      try {
+        const permitted = await verifyPermission(rootDirHandle || dirHandle, true);
+        if (!permitted) {
+          showToast('Cần cấp quyền đọc thư mục để nạp bài tự động!', 'error');
+          return;
+        }
+
+        const collected = await collectFilesFromDirectoryHandle(dirHandle, folderLabel);
+        if (collected.length === 0) {
+          showToast(`Thư mục "${folderLabel}" chưa có tệp bài tập hợp lệ nào!`, 'info');
+          return;
+        }
+
+        // Tự động cập nhật Session theo tên thư mục (vd: ss4 -> Session4)
+        const detectedSession = detectSessionFromSegment(folderLabel);
+        if (detectedSession && inputSessionNumber) {
+          inputSessionNumber.value = detectedSession;
+          saveStudentPreferences();
+          updateRepoNameSuggestion();
+        }
+
+        // Làm mới danh sách hiện tại để không trộn nhầm buổi cũ với buổi vừa chọn
+        if (state.currentMode === 'batch') {
+          state.batchItems = [];
+        } else {
+          state.selectedFiles = [];
+        }
+
+        activeFolderName = isRootLoad ? '__ROOT__' : folderLabel;
+        chipsContainer.querySelectorAll('.workspace-folder-chip').forEach(chip => {
+          chip.classList.toggle('active', chip.dataset.folder === activeFolderName);
+        });
+
+        handleFilesSelected(collected);
+
+        const targetPreview = state.currentMode === 'batch' ? batchTableCard : filesSummaryCard;
+        if (targetPreview && !targetPreview.classList.contains('hidden')) {
+          targetPreview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(`Không đọc được thư mục "${folderLabel}": ${err.message}`, 'error');
+      } finally {
+        isLoadingFolder = false;
+      }
+    }
+
+    function naturalDescCompare(a, b) {
+      return b.name.localeCompare(a.name, 'vi', { numeric: true, sensitivity: 'base' });
+    }
+
+    async function scanWorkspaceDirectory(dirHandle) {
+      unlinkedView.classList.add('hidden');
+      linkedView.classList.remove('hidden');
+      reconnectRow.classList.add('hidden');
+      foldersWrap.classList.remove('hidden');
+      rootNameEl.textContent = dirHandle.name;
+
+      const subdirs = [];
+      let rootFileCount = 0;
+
+      for await (const [name, entry] of dirHandle.entries()) {
+        if (entry.kind === 'directory') {
+          if (name.startsWith('.') || SKIP_DIRS.has(name.toLowerCase())) continue;
+          subdirs.push({ name, handle: entry });
+        } else if (entry.kind === 'file' && !isPathIgnored(name)) {
+          rootFileCount++;
+        }
+      }
+
+      subdirs.sort(naturalDescCompare);
+
+      subfolderCountEl.textContent = subdirs.length > 0
+        ? `${subdirs.length} thư mục`
+        : `${rootFileCount} tệp`;
+
+      chipsContainer.innerHTML = '';
+
+      const folderSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>';
+      const loadAllSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 17 12 21 16 17"></polyline><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"></path></svg>';
+
+      subdirs.forEach((sub, idx) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `workspace-folder-chip${activeFolderName === sub.name ? ' active' : ''}`;
+        chip.dataset.folder = sub.name;
+        chip.title = `Bấm để nạp ngay tất cả bài trong "${sub.name}"`;
+        const latestTag = idx === 0 && subdirs.length > 1 ? '<span class="workspace-new-dot" title="Mới nhất"></span>' : '';
+        chip.innerHTML = `${folderSvg}<span>${sub.name}</span>${latestTag}`;
+        chip.addEventListener('click', () => loadDirectoryIntoApp(sub.handle, sub.name, false));
+        chipsContainer.appendChild(chip);
+      });
+
+      const rootBtn = document.createElement('button');
+      rootBtn.type = 'button';
+      rootBtn.className = `workspace-folder-chip workspace-chip-all${activeFolderName === '__ROOT__' ? ' active' : ''}`;
+      rootBtn.dataset.folder = '__ROOT__';
+      rootBtn.title = `Nạp toàn bộ bài tập bên trong "${dirHandle.name}"`;
+      rootBtn.innerHTML = `${loadAllSvg}<span>Nạp cả "${dirHandle.name}"</span>`;
+      rootBtn.addEventListener('click', () => loadDirectoryIntoApp(dirHandle, dirHandle.name, true));
+      chipsContainer.appendChild(rootBtn);
+    }
+
+    async function pickNewWorkspaceFolder() {
+      try {
+        const handle = await window.showDirectoryPicker({
+          id: 'gitsubmit-homework',
+          mode: 'read'
+        });
+        rootDirHandle = handle;
+        activeFolderName = '';
+        await saveWorkspaceHandle(handle);
+        await scanWorkspaceDirectory(handle);
+        showToast(`Đã gắn thư mục "${handle.name}" — bấm vào buổi học để nạp bài ngay!`, 'success');
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.error(err);
+        showToast(`Không thể gắn thư mục: ${err.message}`, 'error');
+      }
+    }
+
+    if (btnLink) btnLink.addEventListener('click', pickNewWorkspaceFolder);
+    if (btnChange) btnChange.addEventListener('click', pickNewWorkspaceFolder);
+
+    if (btnReconnect) {
+      btnReconnect.addEventListener('click', async () => {
+        if (!rootDirHandle) return pickNewWorkspaceFolder();
+        const ok = await verifyPermission(rootDirHandle, true);
+        if (ok) {
+          await scanWorkspaceDirectory(rootDirHandle);
+          showToast(`Đã kết nối lại thư mục "${rootDirHandle.name}"!`, 'success');
+        } else {
+          showToast('Bạn chưa cấp quyền đọc thư mục cho Chrome.', 'info');
+        }
+      });
+    }
+
+    if (btnRefresh) {
+      btnRefresh.addEventListener('click', async () => {
+        if (!rootDirHandle) return;
+        const ok = await verifyPermission(rootDirHandle, true);
+        if (!ok) {
+          showLinkedLockedUI(rootDirHandle.name);
+          return;
+        }
+        await scanWorkspaceDirectory(rootDirHandle);
+        showToast(`Đã quét mới thư mục "${rootDirHandle.name}"!`, 'info');
+      });
+    }
+
+    if (btnUnlink) {
+      btnUnlink.addEventListener('click', async () => {
+        await clearWorkspaceHandle();
+        showUnlinkedUI();
+        showToast('Đã gỡ liên kết thư mục học tập.', 'info');
+      });
+    }
+
+    // Tự động khôi phục thư mục đã gắn từ lần trước
+    loadWorkspaceHandle().then(async (savedHandle) => {
+      if (!savedHandle) {
+        showUnlinkedUI();
+        return;
+      }
+      rootDirHandle = savedHandle;
+      const granted = await verifyPermission(savedHandle, false);
+      if (granted) {
+        await scanWorkspaceDirectory(savedHandle);
+      } else {
+        showLinkedLockedUI(savedHandle.name);
+      }
+    });
+  }
+
   // --- Thuật Toán Tự Động Phân Loại Thư Mục & Bài Tập Thông Minh ---
   function groupCollectedFilesIntoAssignments(collectedList) {
     // 1. Chuẩn hóa path và loại bỏ file bị bỏ qua
@@ -1342,21 +1688,23 @@ git push -u origin main`;
 
     if (validItems.length === 0) return [];
 
-    // Tự động nhận diện Session từ đường dẫn (ví dụ: Session 10 -> Session10)
+    // Tự động nhận diện Session từ đường dẫn (ví dụ: ss4 -> Session4, Session 10 -> Session10)
     for (const item of validItems) {
+      let matched = false;
       for (const seg of item.segments) {
-        const match = seg.match(/(Session|Buoi|Lab|BTVN)[_\s-]*(\d+)/i);
-        if (match && inputSessionNumber) {
-          const detectedSession = `${match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase()}${match[2]}`;
+        const detectedSession = detectSessionFromSegment(seg);
+        if (detectedSession && inputSessionNumber) {
           if (!inputSessionNumber.value || ['session2', 'session5'].includes(inputSessionNumber.value.trim().toLowerCase())) {
             inputSessionNumber.value = detectedSession;
             saveStudentPreferences();
             updateRepoNameSuggestion();
             showToast(`Đã tự động nhận diện buổi học: ${detectedSession}`, 'info');
           }
+          matched = true;
           break;
         }
       }
+      if (matched) break;
     }
 
     // 2. Kiểm tra xem các file có chung thư mục gốc (common prefix) hay không

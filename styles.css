@@ -4901,6 +4901,308 @@ details[open]::details-content {
   }
 }
 
+/* ==========================================================================
+   Linked Local Workspace Folder Sync Bar (1-Click Load Without Drag & Drop)
+   ========================================================================== */
+.workspace-sync-bar {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(238, 242, 255, 0.78) 0%, rgba(240, 249, 255, 0.72) 55%, rgba(255, 255, 255, 0.86) 100%);
+  border: 1px solid rgba(199, 210, 254, 0.9);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    0 6px 18px -10px rgba(79, 70, 229, 0.18);
+}
+
+.workspace-unlinked-view {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.workspace-sync-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.workspace-sync-info strong {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+.workspace-sync-info small {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+.workspace-sync-info code {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(199, 210, 254, 0.8);
+  color: var(--primary);
+}
+
+.workspace-sync-icon {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #6366f1 0%, #0ea5e9 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.6),
+    0 5px 12px -4px rgba(79, 70, 229, 0.42);
+}
+.workspace-sync-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-workspace-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.94) 0%, rgba(59, 130, 246, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #ffffff;
+  font-size: 0.77rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.62),
+    inset 0 -1.5px 3px rgba(30, 58, 138, 0.22),
+    0 6px 14px -4px rgba(59, 130, 246, 0.42);
+}
+.btn-workspace-primary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.7),
+    0 9px 18px -4px rgba(59, 130, 246, 0.5);
+}
+.btn-workspace-primary svg {
+  width: 13px;
+  height: 13px;
+}
+
+.workspace-linked-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.workspace-linked-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.workspace-linked-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.workspace-folder-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.workspace-folder-label strong {
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.workspace-count-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #3730a3;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(199, 210, 254, 0.9);
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+.workspace-linked-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-workspace-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.86) 100%);
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  color: var(--text-main);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+.btn-workspace-sub:hover {
+  border-color: rgba(165, 180, 252, 0.95);
+  color: var(--primary);
+}
+.btn-workspace-sub svg {
+  width: 12px;
+  height: 12px;
+}
+
+.workspace-reconnect-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px dashed rgba(129, 140, 248, 0.65);
+  font-size: 0.77rem;
+  color: var(--text-muted);
+}
+
+.workspace-folders-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.workspace-chips-label {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.workspace-folder-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.workspace-folder-chip {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--text-main);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.84) 100%);
+  border: 1px solid rgba(203, 213, 225, 0.92);
+  cursor: pointer;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    0 3px 10px -5px rgba(15, 23, 42, 0.14);
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.22s ease;
+}
+.workspace-folder-chip svg {
+  width: 14px;
+  height: 14px;
+  color: #4f46e5;
+  flex-shrink: 0;
+}
+.workspace-folder-chip:hover {
+  border-color: rgba(129, 140, 248, 0.95);
+  background: linear-gradient(180deg, #ffffff 0%, rgba(238, 242, 255, 0.92) 100%);
+  color: #3730a3;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    0 6px 14px -6px rgba(79, 70, 229, 0.3);
+}
+.workspace-folder-chip:active {
+  transform: scale(0.95);
+}
+.workspace-folder-chip.active {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.94) 0%, rgba(59, 130, 246, 0.94) 100%);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -1.5px 3px rgba(30, 58, 138, 0.22),
+    0 6px 15px -4px rgba(59, 130, 246, 0.45);
+}
+.workspace-folder-chip.active svg {
+  color: #ffffff;
+}
+.workspace-folder-chip.active::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 48% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.workspace-new-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.24);
+  flex-shrink: 0;
+}
+.workspace-folder-chip.active .workspace-new-dot {
+  background: #a7f3d0;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.32);
+}
+
+.workspace-folder-chip.workspace-chip-all {
+  font-family: var(--font-sans);
+  background: linear-gradient(180deg, rgba(236, 253, 245, 0.95) 0%, rgba(209, 250, 229, 0.82) 100%);
+  border-color: rgba(167, 243, 208, 0.95);
+  color: #047857;
+}
+.workspace-folder-chip.workspace-chip-all svg {
+  color: #059669;
+}
+.workspace-folder-chip.workspace-chip-all:hover {
+  border-color: rgba(110, 231, 183, 0.98);
+  color: #065f46;
+}
+.workspace-folder-chip.workspace-chip-all.active {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.94) 0%, rgba(20, 184, 166, 0.94) 100%);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+.workspace-folder-chip.workspace-chip-all.active svg {
+  color: #ffffff;
+}
+
 .hidden {
   display: none !important;
 }
