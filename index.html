@@ -54,13 +54,13 @@
           <span>Giao diện</span>
         </button>
 
-        <div id="user-badge" class="user-badge hidden">
+        <div id="user-badge" class="user-badge hidden" role="button" tabindex="0" title="Bấm để xem tài khoản đã liên kết">
           <img id="user-avatar" src="" alt="Avatar" class="user-avatar">
           <div class="user-meta">
             <span class="user-status-dot online"></span>
             <span id="user-login" class="user-name">Đang tải...</span>
           </div>
-          <button id="btn-logout" class="btn-icon" title="Đổi Token / Đăng xuất">
+          <button id="btn-logout" class="btn-icon" title="Đăng xuất GitHub">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
           </button>
         </div>
@@ -951,6 +951,127 @@ git push -u origin main</code></pre>
       <div class="modal-footer modal-footer-split">
         <button type="button" id="btn-reset-appearance" class="btn-xs btn-reset-hud">Khôi phục mặc định</button>
         <button type="button" id="btn-done-appearance" class="btn-primary flex-1">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Linked Accounts Overview Modal -->
+  <div id="account-modal" class="modal-overlay hidden">
+    <div class="modal-container modal-account">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge modal-icon-account">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </div>
+          <div>
+            <h3>Tài Khoản Đã Liên Kết</h3>
+            <p class="modal-subtitle">Quản lý kết nối GitHub, Google Sheets &amp; thư mục học tập</p>
+          </div>
+        </div>
+        <button id="btn-close-account-modal" class="btn-icon" title="Đóng">&times;</button>
+      </div>
+
+      <div class="modal-body account-modal-body">
+        <!-- GitHub Account Card -->
+        <div class="account-section-card account-github-card">
+          <div class="account-profile-top">
+            <div class="account-avatar-wrap">
+              <img id="acc-gh-avatar" src="" alt="GitHub Avatar" class="account-avatar-lg">
+              <span class="account-online-ring"></span>
+            </div>
+            <div class="account-profile-info">
+              <div class="account-name-row">
+                <strong id="acc-gh-name">Qtrung474</strong>
+                <span class="account-status-pill pill-online">Đã kết nối</span>
+              </div>
+              <div id="acc-gh-login" class="account-handle">@Qtrung474</div>
+              <div id="acc-gh-bio" class="account-bio hidden"></div>
+            </div>
+          </div>
+
+          <div class="account-stats-grid">
+            <div class="account-stat-box">
+              <span id="acc-gh-public-repos" class="account-stat-num">0</span>
+              <span class="account-stat-label">Repo công khai</span>
+            </div>
+            <div class="account-stat-box">
+              <span id="acc-gh-private-repos" class="account-stat-num">0</span>
+              <span class="account-stat-label">Repo riêng tư</span>
+            </div>
+            <div class="account-stat-box">
+              <span id="acc-gh-followers" class="account-stat-num">0</span>
+              <span class="account-stat-label">Followers</span>
+            </div>
+          </div>
+
+          <div class="account-token-meta">
+            <div class="account-token-line">
+              <span class="account-meta-key">Token:</span>
+              <code id="acc-gh-token-masked" class="account-token-code">ghp_••••••</code>
+            </div>
+            <div class="account-token-line">
+              <span class="account-meta-key">Quyền hạn:</span>
+              <div id="acc-gh-scopes" class="account-scopes-list"></div>
+            </div>
+          </div>
+
+          <div class="account-actions-row">
+            <a id="acc-btn-open-github" href="https://github.com" target="_blank" rel="noopener" class="btn-xs btn-account-link">
+              Trang cá nhân ↗
+            </a>
+            <a id="acc-btn-open-repos" href="https://github.com" target="_blank" rel="noopener" class="btn-xs btn-account-link">
+              Danh sách Repo ↗
+            </a>
+            <button type="button" id="acc-btn-change-token" class="btn-xs btn-account-secondary">
+              Đổi Token
+            </button>
+          </div>
+        </div>
+
+        <!-- Google Sheets Account Card -->
+        <div class="account-section-card account-gsheet-card">
+          <div class="account-service-row">
+            <div class="account-service-left">
+              <span class="account-service-icon icon-gsheet">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="9" x2="9" y2="21"></line></svg>
+              </span>
+              <div class="account-service-text">
+                <div class="account-name-row">
+                  <strong>Google Sheets (Apps Script)</strong>
+                  <span id="acc-gsheet-status" class="account-status-pill pill-muted">Chưa kết nối</span>
+                </div>
+                <small id="acc-gsheet-detail">Chưa cấu hình URL ứng dụng web</small>
+              </div>
+            </div>
+            <div class="account-service-btns">
+              <button type="button" id="acc-btn-config-gsheet" class="btn-xs btn-account-secondary">Cấu hình</button>
+              <a href="https://drive.google.com" target="_blank" rel="noopener" class="btn-xs btn-account-link">Drive ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Linked Local Workspace Card -->
+        <div class="account-section-card account-workspace-card">
+          <div class="account-service-row">
+            <div class="account-service-left">
+              <span class="account-service-icon icon-workspace">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              </span>
+              <div class="account-service-text">
+                <div class="account-name-row">
+                  <strong>Thư mục học tập đã gắn</strong>
+                  <span id="acc-workspace-status" class="account-status-pill pill-muted">Chưa gắn</span>
+                </div>
+                <small id="acc-workspace-detail">Chưa liên kết thư mục cục bộ trên máy</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer modal-footer-split">
+        <button type="button" id="acc-btn-logout" class="btn-xs btn-danger-soft">Đăng xuất GitHub</button>
+        <button type="button" id="acc-btn-close-footer" class="btn-primary flex-1">Đóng</button>
       </div>
     </div>
   </div>

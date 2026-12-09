@@ -8,6 +8,7 @@ class GitHubClient {
     this.token = token.trim();
     this.baseUrl = 'https://api.github.com';
     this.currentUser = null;
+    this.tokenScopes = '';
     this.abortSignal = null;
   }
 
@@ -84,6 +85,7 @@ class GitHubClient {
 
     const data = await response.json();
     this.currentUser = data;
+    this.tokenScopes = response.headers.get('X-OAuth-Scopes') || '';
     return data;
   }
 

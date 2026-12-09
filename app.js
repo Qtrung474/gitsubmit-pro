@@ -828,11 +828,161 @@ git push -u origin main`;
     state.token = '';
     state.user = null;
     client.setToken('');
+    client.tokenScopes = '';
     localStorage.removeItem('gitsubmit_token');
     userBadge.classList.add('hidden');
     tokenBanner.classList.remove('hidden');
     repoPrefixPreview.textContent = 'github.com/username/';
     showToast('Đã đăng xuất GitHub Token', 'info');
+  }
+
+  // --- Linked Accounts Modal ---
+  const accountModal = document.getElementById('account-modal');
+  const btnCloseAccountModal = document.getElementById('btn-close-account-modal');
+  const accBtnCloseFooter = document.getElementById('acc-btn-close-footer');
+  const accGhAvatar = document.getElementById('acc-gh-avatar');
+  const accGhName = document.getElementById('acc-gh-name');
+  const accGhLogin = document.getElementById('acc-gh-login');
+  const accGhBio = document.getElementById('acc-gh-bio');
+  const accGhPublicRepos = document.getElementById('acc-gh-public-repos');
+  const accGhPrivateRepos = document.getElementById('acc-gh-private-repos');
+  const accGhFollowers = document.getElementById('acc-gh-followers');
+  const accGhTokenMasked = document.getElementById('acc-gh-token-masked');
+  const accGhScopes = document.getElementById('acc-gh-scopes');
+  const accBtnOpenGithub = document.getElementById('acc-btn-open-github');
+  const accBtnOpenRepos = document.getElementById('acc-btn-open-repos');
+  const accBtnChangeToken = document.getElementById('acc-btn-change-token');
+  const accGsheetStatus = document.getElementById('acc-gsheet-status');
+  const accGsheetDetail = document.getElementById('acc-gsheet-detail');
+  const accBtnConfigGsheet = document.getElementById('acc-btn-config-gsheet');
+  const accWorkspaceStatus = document.getElementById('acc-workspace-status');
+  const accWorkspaceDetail = document.getElementById('acc-workspace-detail');
+  const accBtnLogout = document.getElementById('acc-btn-logout');
+
+  function maskTokenString(token) {
+    if (!token) return 'Chưa có';
+    if (token.length <= 10) return '••••••••';
+    return `${token.slice(0, 6)}••••••••${token.slice(-4)}`;
+  }
+
+  function populateAccountModal() {
+    const user = state.user;
+    if (user) {
+      if (accGhAvatar) accGhAvatar.src = user.avatar_url || '';
+      if (accGhName) accGhName.textContent = user.name || user.login;
+      if (accGhLogin) accGhLogin.textContent = `@${user.login}${user.email ? ` • ${user.email}` : ''}`;
+      if (accGhBio) {
+        if (user.bio) {
+          accGhBio.textContent = user.bio;
+          accGhBio.classList.remove('hidden');
+        } else {
+          accGhBio.classList.add('hidden');
+        }
+      }
+      if (accGhPublicRepos) accGhPublicRepos.textContent = String(user.public_repos ?? 0);
+      const privCount = user.total_private_repos ?? user.owned_private_repos ?? 0;
+      if (accGhPrivateRepos) accGhPrivateRepos.textContent = String(privCount);
+      if (accGhFollowers) accGhFollowers.textContent = String(user.followers ?? 0);
+
+      const profileUrl = user.html_url || `https://github.com/${user.login}`;
+      if (accBtnOpenGithub) accBtnOpenGithub.href = profileUrl;
+      if (accBtnOpenRepos) accBtnOpenRepos.href = `${profileUrl}?tab=repositories`;
+    }
+
+    if (accGhTokenMasked) {
+      accGhTokenMasked.textContent = maskTokenString(state.token);
+    }
+
+    if (accGhScopes) {
+      accGhScopes.innerHTML = '';
+      const rawScopes = (client.tokenScopes || '').split(',').map(s => s.trim()).filter(Boolean);
+      const list = rawScopes.length > 0 ? rawScopes : ['Fine-grained / Đã xác thực'];
+      list.forEach(sc => {
+        const span = document.createElement('span');
+        span.className = 'account-scope-chip';
+        span.textContent = sc;
+        accGhScopes.appendChild(span);
+      });
+    }
+
+    if (accGsheetStatus && accGsheetDetail) {
+      if (gsheetClient.isConfigured()) {
+        accGsheetStatus.textContent = 'Đã kết nối';
+        accGsheetStatus.className = 'account-status-pill pill-online';
+        const permLabel = gsheetClient.permission === 'EDIT' ? 'Ai có link đều sửa' : 'Ai có link đều xem';
+        const shortUrl = gsheetClient.webAppUrl.length > 46
+          ? `${gsheetClient.webAppUrl.slice(0, 32)}…${gsheetClient.webAppUrl.slice(-10)}`
+          : gsheetClient.webAppUrl;
+        accGsheetDetail.textContent = `${permLabel} • ${shortUrl}`;
+      } else {
+        accGsheetStatus.textContent = 'Chưa kết nối';
+        accGsheetStatus.className = 'account-status-pill pill-muted';
+        accGsheetDetail.textContent = 'Chưa cấu hình URL ứng dụng web Apps Script';
+      }
+    }
+
+    if (accWorkspaceStatus && accWorkspaceDetail) {
+      if (state.workspaceFolderName) {
+        accWorkspaceStatus.textContent = state.workspaceLocked ? 'Chờ xác nhận' : 'Đã gắn';
+        accWorkspaceStatus.className = `account-status-pill ${state.workspaceLocked ? 'pill-warn' : 'pill-online'}`;
+        accWorkspaceDetail.textContent = `Thư mục: ${state.workspaceFolderName}`;
+      } else {
+        accWorkspaceStatus.textContent = 'Chưa gắn';
+        accWorkspaceStatus.className = 'account-status-pill pill-muted';
+        accWorkspaceDetail.textContent = 'Chưa liên kết thư mục cục bộ trên máy';
+      }
+    }
+  }
+
+  function openAccountModal() {
+    if (!state.user) {
+      openTokenModal();
+      return;
+    }
+    populateAccountModal();
+    openModalSmooth(accountModal);
+  }
+
+  function closeAccountModal() {
+    closeModalSmooth(accountModal);
+  }
+
+  if (userBadge) {
+    userBadge.addEventListener('click', (e) => {
+      if (e.target.closest('#btn-logout')) return;
+      openAccountModal();
+    });
+    userBadge.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('#btn-logout')) {
+        e.preventDefault();
+        openAccountModal();
+      }
+    });
+  }
+  if (btnCloseAccountModal) btnCloseAccountModal.addEventListener('click', closeAccountModal);
+  if (accBtnCloseFooter) accBtnCloseFooter.addEventListener('click', closeAccountModal);
+  if (accountModal) {
+    accountModal.addEventListener('click', (e) => {
+      if (e.target === accountModal) closeAccountModal();
+    });
+  }
+  if (accBtnChangeToken) {
+    accBtnChangeToken.addEventListener('click', () => {
+      closeAccountModal();
+      setTimeout(openTokenModal, 120);
+    });
+  }
+  if (accBtnConfigGsheet) {
+    accBtnConfigGsheet.addEventListener('click', () => {
+      closeAccountModal();
+      setTimeout(openGsheetModal, 120);
+    });
+  }
+  if (accBtnLogout) {
+    accBtnLogout.addEventListener('click', () => {
+      closeAccountModal();
+      logoutUser();
+    });
   }
 
   // --- Modal Events ---
@@ -850,7 +1000,10 @@ git push -u origin main`;
   btnQuickToken.addEventListener('click', openTokenModal);
   btnSettingsModal.addEventListener('click', openTokenModal);
   btnCloseModal.addEventListener('click', closeTokenModal);
-  btnLogout.addEventListener('click', logoutUser);
+  btnLogout.addEventListener('click', (e) => {
+    e.stopPropagation();
+    logoutUser();
+  });
 
   tokenModal.addEventListener('click', (e) => {
     if (e.target === tokenModal) closeTokenModal();
@@ -860,6 +1013,7 @@ git push -u origin main`;
     if (e.key === 'Escape') {
       if (!tokenModal.classList.contains('hidden')) closeTokenModal();
       if (gsheetModal && !gsheetModal.classList.contains('hidden')) closeGsheetModal();
+      if (accountModal && !accountModal.classList.contains('hidden')) closeAccountModal();
     }
   });
 
@@ -1458,6 +1612,8 @@ git push -u origin main`;
     function showUnlinkedUI() {
       rootDirHandle = null;
       activeFolderName = '';
+      state.workspaceFolderName = '';
+      state.workspaceLocked = false;
       unlinkedView.classList.remove('hidden');
       linkedView.classList.add('hidden');
       reconnectRow.classList.add('hidden');
@@ -1466,6 +1622,8 @@ git push -u origin main`;
     }
 
     function showLinkedLockedUI(name) {
+      state.workspaceFolderName = name || '';
+      state.workspaceLocked = true;
       unlinkedView.classList.add('hidden');
       linkedView.classList.remove('hidden');
       rootNameEl.textContent = name;
@@ -1552,6 +1710,8 @@ git push -u origin main`;
     }
 
     async function scanWorkspaceDirectory(dirHandle) {
+      state.workspaceFolderName = dirHandle.name || '';
+      state.workspaceLocked = false;
       unlinkedView.classList.add('hidden');
       linkedView.classList.remove('hidden');
       reconnectRow.classList.add('hidden');
