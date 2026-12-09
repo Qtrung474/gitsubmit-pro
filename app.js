@@ -805,6 +805,7 @@ git push -u origin main`;
 
       tokenBanner.classList.add('hidden');
       userBadge.classList.remove('hidden');
+      if (btnSettingsModal) btnSettingsModal.classList.add('hidden');
       userAvatar.src = user.avatar_url;
       userLogin.textContent = user.name || user.login;
       repoPrefixPreview.textContent = `github.com/${user.login}/`;
@@ -818,6 +819,7 @@ git push -u origin main`;
     } catch (err) {
       state.user = null;
       userBadge.classList.add('hidden');
+      if (btnSettingsModal) btnSettingsModal.classList.remove('hidden');
       tokenBanner.classList.remove('hidden');
       repoPrefixPreview.textContent = 'github.com/username/';
       throw err;
@@ -831,6 +833,7 @@ git push -u origin main`;
     client.tokenScopes = '';
     localStorage.removeItem('gitsubmit_token');
     userBadge.classList.add('hidden');
+    if (btnSettingsModal) btnSettingsModal.classList.remove('hidden');
     tokenBanner.classList.remove('hidden');
     repoPrefixPreview.textContent = 'github.com/username/';
     showToast('Đã đăng xuất GitHub Token', 'info');
