@@ -910,9 +910,10 @@ git push -u origin main`;
         accGsheetStatus.textContent = 'Đã kết nối';
         accGsheetStatus.className = 'account-status-pill pill-online';
         const permLabel = gsheetClient.permission === 'EDIT' ? 'Ai có link đều sửa' : 'Ai có link đều xem';
-        const shortUrl = gsheetClient.webAppUrl.length > 46
-          ? `${gsheetClient.webAppUrl.slice(0, 32)}…${gsheetClient.webAppUrl.slice(-10)}`
-          : gsheetClient.webAppUrl;
+        const rawUrl = String(gsheetClient.webhookUrl || '');
+        const shortUrl = rawUrl.length > 46
+          ? `${rawUrl.slice(0, 32)}…${rawUrl.slice(-10)}`
+          : rawUrl;
         accGsheetDetail.textContent = `${permLabel} • ${shortUrl}`;
       } else {
         accGsheetStatus.textContent = 'Chưa kết nối';
