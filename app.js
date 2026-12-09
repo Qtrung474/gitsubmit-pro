@@ -860,6 +860,7 @@ git push -u origin main`;
   const accBtnConfigGsheet = document.getElementById('acc-btn-config-gsheet');
   const accWorkspaceStatus = document.getElementById('acc-workspace-status');
   const accWorkspaceDetail = document.getElementById('acc-workspace-detail');
+  const accBtnChangeWorkspace = document.getElementById('acc-btn-change-workspace');
   const accBtnLogout = document.getElementById('acc-btn-logout');
 
   function maskTokenString(token) {
@@ -913,15 +914,13 @@ git push -u origin main`;
         accGsheetStatus.textContent = 'Đã kết nối';
         accGsheetStatus.className = 'account-status-pill pill-online';
         const permLabel = gsheetClient.permission === 'EDIT' ? 'Ai có link đều sửa' : 'Ai có link đều xem';
-        const rawUrl = String(gsheetClient.webhookUrl || '');
-        const shortUrl = rawUrl.length > 46
-          ? `${rawUrl.slice(0, 32)}…${rawUrl.slice(-10)}`
-          : rawUrl;
-        accGsheetDetail.textContent = `${permLabel} • ${shortUrl}`;
+        accGsheetDetail.textContent = `${permLabel} • Apps Script (/exec)`;
+        accGsheetDetail.title = String(gsheetClient.webhookUrl || '');
       } else {
         accGsheetStatus.textContent = 'Chưa kết nối';
         accGsheetStatus.className = 'account-status-pill pill-muted';
         accGsheetDetail.textContent = 'Chưa cấu hình URL ứng dụng web Apps Script';
+        accGsheetDetail.title = '';
       }
     }
 
@@ -930,10 +929,12 @@ git push -u origin main`;
         accWorkspaceStatus.textContent = state.workspaceLocked ? 'Chờ xác nhận' : 'Đã gắn';
         accWorkspaceStatus.className = `account-status-pill ${state.workspaceLocked ? 'pill-warn' : 'pill-online'}`;
         accWorkspaceDetail.textContent = `Thư mục: ${state.workspaceFolderName}`;
+        if (accBtnChangeWorkspace) accBtnChangeWorkspace.textContent = 'Đổi thư mục';
       } else {
         accWorkspaceStatus.textContent = 'Chưa gắn';
         accWorkspaceStatus.className = 'account-status-pill pill-muted';
         accWorkspaceDetail.textContent = 'Chưa liên kết thư mục cục bộ trên máy';
+        if (accBtnChangeWorkspace) accBtnChangeWorkspace.textContent = 'Gắn ngay';
       }
     }
   }
@@ -980,6 +981,17 @@ git push -u origin main`;
     accBtnConfigGsheet.addEventListener('click', () => {
       closeAccountModal();
       setTimeout(openGsheetModal, 120);
+    });
+  }
+  if (accBtnChangeWorkspace) {
+    accBtnChangeWorkspace.addEventListener('click', () => {
+      closeAccountModal();
+      const triggerBtn = document.getElementById(state.workspaceFolderName ? 'btn-change-workspace' : 'btn-link-workspace');
+      if (triggerBtn) {
+        triggerBtn.click();
+      } else {
+        showToast('Trình duyệt hiện tại không hỗ trợ gắn thư mục cục bộ.', 'info');
+      }
     });
   }
   if (accBtnLogout) {
