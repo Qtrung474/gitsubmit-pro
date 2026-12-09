@@ -1759,22 +1759,62 @@ git push -u origin main`;
           });
         }
       } else {
-        // Kéo DUY NHẤT 1 thư mục bài tập (như folder Bai1 chứa main.c và README.md)
-        // -> Tạo 1 bài tập duy nhất có tên là tên thư mục Bai1!
+        // Tất cả file nằm trực tiếp trong cùng 1 thư mục (không có thư mục con)
         const groupName = commonPrefixSegments[commonPrefixSegments.length - 1];
-        const cleanName = cleanBaseFileName(groupName);
+        const isSessionContainer = Boolean(detectSessionFromSegment(groupName));
+        const docNames = new Set(['readme.md', '.gitignore', 'license']);
+        const codeFiles = validItems.filter(it => !docNames.has(it.file.name.toLowerCase()));
+        const docFiles = validItems.filter(it => docNames.has(it.file.name.toLowerCase()));
+        const numberedAssignmentPattern = /^(bai|bài|bt|btvn|btth|ex|exercise|cau|câu|lab|task|prob|problem|assignment)[_\s-]*\d+/i;
+        const numberedCodeCount = codeFiles.filter(it => numberedAssignmentPattern.test(it.file.name)).length;
 
-        const files = validItems.map(item => ({
-          file: item.file,
-          path: item.segments.slice(prefixLen).join('/') || item.file.name,
-          size: item.file.size || 0
-        }));
+        // Nếu thư mục là thư mục Buổi học (Session 4, ss4, Buoi 4, Lab 4...)
+        // HOẶC chứa nhiều file bài tập đánh số riêng (Bai1_Test.py, Bai2_Test.py...) -> Tách mỗi file 1 Repo!
+        if ((isSessionContainer && codeFiles.length >= 1) || numberedCodeCount >= 2) {
+          if (codeFiles.length === 1 && docFiles.length > 0) {
+            const mainCode = codeFiles[0];
+            const cleanName = cleanBaseFileName(mainCode.file.name);
+            groupsMap.set(cleanName, {
+              name: mainCode.file.name,
+              cleanName: cleanName,
+              files: validItems.map(it => ({
+                file: it.file,
+                path: it.segments.slice(prefixLen).join('/') || it.file.name,
+                size: it.file.size || 0
+              }))
+            });
+          } else {
+            const targets = codeFiles.length > 0 ? codeFiles : validItems;
+            for (const item of targets) {
+              const fileName = item.segments.slice(prefixLen).join('/') || item.file.name;
+              const cleanName = cleanBaseFileName(item.file.name);
+              groupsMap.set(fileName, {
+                name: item.file.name,
+                cleanName: cleanName,
+                files: [{
+                  file: item.file,
+                  path: fileName,
+                  size: item.file.size || 0
+                }]
+              });
+            }
+          }
+        } else {
+          // Kéo DUY NHẤT 1 thư mục bài tập nhiều file (vd: folder Bai1 chứa main.py, don_hang.py, PHAN_TICH.md)
+          // -> Gom thành 1 Repo mang tên thư mục Bai1!
+          const cleanName = cleanBaseFileName(groupName);
+          const files = validItems.map(item => ({
+            file: item.file,
+            path: item.segments.slice(prefixLen).join('/') || item.file.name,
+            size: item.file.size || 0
+          }));
 
-        groupsMap.set(groupName, {
-          name: groupName,
-          cleanName: cleanName,
-          files: files
-        });
+          groupsMap.set(groupName, {
+            name: groupName,
+            cleanName: cleanName,
+            files: files
+          });
+        }
       }
     } else {
       // Không có common prefix:
@@ -1857,6 +1897,10 @@ git push -u origin main`;
         status: 'pending'
       });
     }
+
+    assignments.sort((a, b) =>
+      (a.name || '').localeCompare(b.name || '', 'vi', { numeric: true, sensitivity: 'base' })
+    );
 
     return assignments;
   }
