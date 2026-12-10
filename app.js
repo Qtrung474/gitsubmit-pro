@@ -3250,14 +3250,19 @@ Thumbs.db
       const row = document.createElement('div');
       row.className = 'batch-link-item';
       row.innerHTML = `
-        <span class="batch-link-index">${idx + 1}</span>
-        <a href="${l.webUrl}" target="_blank" rel="noopener" class="batch-link-url" title="${l.gitUrl}">${l.gitUrl}</a>
-        <div class="batch-link-actions">
-          <a href="${l.webUrl}" target="_blank" rel="noopener" class="btn-xs btn-open-single-git" title="Mở Repo ${l.name} trên GitHub">
-            <span>Mở Repo</span>${openRepoIconSvg}
-          </a>
-          <button type="button" class="btn-xs btn-copy-single-git" data-url="${l.gitUrl}">Copy</button>
+        <div class="batch-link-top">
+          <div class="batch-link-title-wrap">
+            <span class="batch-link-index">${idx + 1}</span>
+            <span class="batch-link-name" title="${l.name}">${l.name}</span>
+          </div>
+          <div class="batch-link-actions">
+            <a href="${l.webUrl}" target="_blank" rel="noopener" class="btn-xs btn-open-single-git" title="Mở Repo ${l.name} trên GitHub">
+              <span>Mở Repo</span>${openRepoIconSvg}
+            </a>
+            <button type="button" class="btn-xs btn-copy-single-git" data-url="${l.gitUrl}">Copy</button>
+          </div>
         </div>
+        <a href="${l.webUrl}" target="_blank" rel="noopener" class="batch-link-url" title="${l.gitUrl}">${l.gitUrl}</a>
       `;
 
       const copyBtn = row.querySelector('.btn-copy-single-git');
