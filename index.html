@@ -252,23 +252,28 @@
                 </button>
               </div>
 
-              <!-- Linked State -->
+              <!-- Linked State (Supports Multiple Subject Folders) -->
               <div id="workspace-linked-view" class="workspace-linked-view hidden">
                 <div class="workspace-linked-header">
                   <div class="workspace-linked-title">
                     <span class="badge-live-dot"></span>
-                    <span class="workspace-folder-label">Đã gắn: <strong id="workspace-root-name">BaiTap</strong></span>
-                    <span id="workspace-subfolder-count" class="workspace-count-pill">0 buổi</span>
+                    <span class="workspace-folder-label">Môn đã gắn</span>
+                    <span id="workspace-subfolder-count" class="workspace-count-pill">0 thư mục</span>
                   </div>
                   <div class="workspace-linked-actions">
+                    <button type="button" id="btn-add-workspace" class="btn-xs btn-workspace-add" title="Gắn thêm thư mục môn học khác">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                      Thêm môn
+                    </button>
                     <button type="button" id="btn-refresh-workspace" class="btn-xs btn-workspace-sub" title="Quét lại thư mục mới nhất">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
                       Quét mới
                     </button>
-                    <button type="button" id="btn-change-workspace" class="btn-xs btn-workspace-sub" title="Đổi sang thư mục khác">Đổi</button>
-                    <button type="button" id="btn-unlink-workspace" class="btn-icon-remove" title="Gỡ liên kết thư mục">&times;</button>
                   </div>
                 </div>
+
+                <!-- Subject Folder Switcher Tabs (IT301A, IT206, ...) -->
+                <div id="workspace-subject-tabs" class="workspace-subject-tabs" role="tablist" aria-label="Danh sách môn học đã gắn"></div>
 
                 <!-- Reconnect Prompt after Browser Restart -->
                 <div id="workspace-reconnect-row" class="workspace-reconnect-row hidden">
@@ -278,7 +283,7 @@
 
                 <!-- Discovered Session/Assignment Folder Chips -->
                 <div id="workspace-folders-wrap" class="workspace-folders-wrap hidden">
-                  <div class="workspace-chips-label">Bấm vào buổi học để nạp bài ngay:</div>
+                  <div class="workspace-chips-label">Bấm vào buổi học của <strong id="workspace-root-name">BaiTap</strong> để nạp bài ngay:</div>
                   <div id="workspace-folder-chips" class="workspace-folder-chips"></div>
                 </div>
               </div>

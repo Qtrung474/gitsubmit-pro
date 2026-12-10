@@ -925,15 +925,20 @@ git push -u origin main`;
     }
 
     if (accWorkspaceStatus && accWorkspaceDetail) {
-      if (state.workspaceFolderName) {
-        accWorkspaceStatus.textContent = state.workspaceLocked ? 'Chờ xác nhận' : 'Đã gắn';
+      const names = Array.isArray(state.workspaceFolderNames) ? state.workspaceFolderNames : [];
+      if (names.length > 0) {
+        accWorkspaceStatus.textContent = state.workspaceLocked
+          ? 'Chờ xác nhận'
+          : (names.length > 1 ? `Đã gắn (${names.length} môn)` : 'Đã gắn');
         accWorkspaceStatus.className = `account-status-pill ${state.workspaceLocked ? 'pill-warn' : 'pill-online'}`;
-        accWorkspaceDetail.textContent = `Thư mục: ${state.workspaceFolderName}`;
-        if (accBtnChangeWorkspace) accBtnChangeWorkspace.textContent = 'Đổi thư mục';
+        accWorkspaceDetail.textContent = names.join(' • ');
+        accWorkspaceDetail.title = names.join(', ');
+        if (accBtnChangeWorkspace) accBtnChangeWorkspace.textContent = '+ Thêm môn';
       } else {
         accWorkspaceStatus.textContent = 'Chưa gắn';
         accWorkspaceStatus.className = 'account-status-pill pill-muted';
         accWorkspaceDetail.textContent = 'Chưa liên kết thư mục cục bộ trên máy';
+        accWorkspaceDetail.title = '';
         if (accBtnChangeWorkspace) accBtnChangeWorkspace.textContent = 'Gắn ngay';
       }
     }
@@ -986,7 +991,8 @@ git push -u origin main`;
   if (accBtnChangeWorkspace) {
     accBtnChangeWorkspace.addEventListener('click', () => {
       closeAccountModal();
-      const triggerBtn = document.getElementById(state.workspaceFolderName ? 'btn-change-workspace' : 'btn-link-workspace');
+      const hasLinked = Array.isArray(state.workspaceFolderNames) && state.workspaceFolderNames.length > 0;
+      const triggerBtn = document.getElementById(hasLinked ? 'btn-add-workspace' : 'btn-link-workspace');
       if (triggerBtn) {
         triggerBtn.click();
       } else {
@@ -1524,6 +1530,7 @@ git push -u origin main`;
 
     const unlinkedView = document.getElementById('workspace-unlinked-view');
     const linkedView = document.getElementById('workspace-linked-view');
+    const subjectTabsEl = document.getElementById('workspace-subject-tabs');
     const rootNameEl = document.getElementById('workspace-root-name');
     const subfolderCountEl = document.getElementById('workspace-subfolder-count');
     const reconnectRow = document.getElementById('workspace-reconnect-row');
@@ -1532,22 +1539,52 @@ git push -u origin main`;
     const chipsContainer = document.getElementById('workspace-folder-chips');
 
     const btnLink = document.getElementById('btn-link-workspace');
+    const btnAdd = document.getElementById('btn-add-workspace');
     const btnRefresh = document.getElementById('btn-refresh-workspace');
-    const btnChange = document.getElementById('btn-change-workspace');
-    const btnUnlink = document.getElementById('btn-unlink-workspace');
     const btnReconnect = document.getElementById('btn-reconnect-workspace');
 
     const WORKSPACE_DB = 'gitsubmit_workspace_db';
     const WORKSPACE_STORE = 'handles';
-    const WORKSPACE_KEY = 'root_workspace_dir';
+    const LEGACY_WORKSPACE_KEY = 'root_workspace_dir';
+    const WORKSPACES_LIST_KEY = 'workspace_dirs_list';
+    const ACTIVE_WS_STORAGE_KEY = 'gitsubmit_active_workspace_id';
+    const MAX_WORKSPACES = 6;
+    const GENERIC_FOLDER_NAMES = new Set([
+      'baitap', 'bai_tap', 'bt', 'btvn', 'homework', 'code', 'projects',
+      'project', 'desktop', 'downloads', 'documents', 'hoc', 'hoctap', 'src', 'app'
+    ]);
     const SKIP_DIRS = new Set([
       'node_modules', '.git', '.vs', '.idea', 'bin', 'obj',
       '__pycache__', 'dist', 'build', '.venv', 'venv', '.next', '.cache'
     ]);
 
-    let rootDirHandle = null;
+    let workspaces = []; // Array<{ id: string, name: string, handle: FileSystemDirectoryHandle }>
+    let activeWorkspaceId = localStorage.getItem(ACTIVE_WS_STORAGE_KEY) || '';
     let activeFolderName = '';
     let isLoadingFolder = false;
+
+    function getActiveWorkspace() {
+      return workspaces.find(w => w.id === activeWorkspaceId) || workspaces[0] || null;
+    }
+
+    function syncWorkspaceStateMeta(isLocked = false) {
+      state.workspaceFolderNames = workspaces.map(w => w.name);
+      const cur = getActiveWorkspace();
+      state.workspaceFolderName = cur ? cur.name : '';
+      state.workspaceLocked = isLocked;
+    }
+
+    function maybeSyncSubjectFromFolder(folderName) {
+      if (!folderName || !inputSubjectName) return;
+      const clean = String(folderName).trim();
+      if (!clean || detectSessionFromSegment(clean)) return;
+      if (GENERIC_FOLDER_NAMES.has(clean.toLowerCase().replace(/\s+/g, ''))) return;
+      if (inputSubjectName.value.trim() !== clean) {
+        inputSubjectName.value = clean;
+        saveStudentPreferences();
+        updateRepoNameSuggestion();
+      }
+    }
 
     function openWorkspaceDb() {
       return new Promise((resolve, reject) => {
@@ -1567,49 +1604,53 @@ git push -u origin main`;
       });
     }
 
-    async function saveWorkspaceHandle(handle) {
+    async function saveWorkspacesList(list) {
       try {
         const db = await openWorkspaceDb();
         await new Promise((resolve, reject) => {
           const tx = db.transaction(WORKSPACE_STORE, 'readwrite');
-          tx.objectStore(WORKSPACE_STORE).put(handle, WORKSPACE_KEY);
+          tx.objectStore(WORKSPACE_STORE).put(list, WORKSPACES_LIST_KEY);
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
         db.close();
       } catch (err) {
-        console.warn('Could not persist workspace handle:', err);
+        console.warn('Could not persist workspace handles:', err);
       }
     }
 
-    async function loadWorkspaceHandle() {
+    async function loadWorkspacesList() {
       try {
         const db = await openWorkspaceDb();
-        const handle = await new Promise((resolve, reject) => {
+        const stored = await new Promise((resolve, reject) => {
           const tx = db.transaction(WORKSPACE_STORE, 'readonly');
-          const req = tx.objectStore(WORKSPACE_STORE).get(WORKSPACE_KEY);
+          const req = tx.objectStore(WORKSPACE_STORE).get(WORKSPACES_LIST_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+
+        if (Array.isArray(stored) && stored.length > 0) {
+          db.close();
+          return stored.filter(item => item && item.handle);
+        }
+
+        // Migrate legacy single-folder key seamlessly so existing IT301A stays linked
+        const legacy = await new Promise((resolve, reject) => {
+          const tx = db.transaction(WORKSPACE_STORE, 'readonly');
+          const req = tx.objectStore(WORKSPACE_STORE).get(LEGACY_WORKSPACE_KEY);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => reject(req.error);
         });
         db.close();
-        return handle;
-      } catch (err) {
-        return null;
-      }
-    }
 
-    async function clearWorkspaceHandle() {
-      try {
-        const db = await openWorkspaceDb();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(WORKSPACE_STORE, 'readwrite');
-          tx.objectStore(WORKSPACE_STORE).delete(WORKSPACE_KEY);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-        db.close();
+        if (legacy) {
+          const migrated = [{ id: 'ws_' + Date.now(), name: legacy.name || 'Workspace', handle: legacy }];
+          await saveWorkspacesList(migrated);
+          return migrated;
+        }
+        return [];
       } catch (err) {
-        // Ignore
+        return [];
       }
     }
 
@@ -1625,25 +1666,73 @@ git push -u origin main`;
       }
     }
 
+    function renderSubjectTabs() {
+      if (!subjectTabsEl) return;
+      subjectTabsEl.innerHTML = '';
+
+      const folderMiniSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>';
+
+      workspaces.forEach(ws => {
+        const isActive = ws.id === activeWorkspaceId;
+        const tab = document.createElement('div');
+        tab.className = `workspace-subject-tab${isActive ? ' active' : ''}`;
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        tab.title = `Chuyển sang môn "${ws.name}"`;
+
+        const mainBtn = document.createElement('button');
+        mainBtn.type = 'button';
+        mainBtn.className = 'workspace-subject-tab-btn';
+        mainBtn.innerHTML = `${folderMiniSvg}<span>${ws.name}</span>`;
+        mainBtn.addEventListener('click', () => {
+          selectWorkspace(ws.id, { requestPermission: true, syncSubject: true });
+        });
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'workspace-subject-remove';
+        removeBtn.title = `Gỡ thư mục "${ws.name}"`;
+        removeBtn.setAttribute('aria-label', `Gỡ thư mục ${ws.name}`);
+        removeBtn.innerHTML = '&times;';
+        removeBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await removeWorkspaceById(ws.id);
+        });
+
+        tab.appendChild(mainBtn);
+        tab.appendChild(removeBtn);
+        subjectTabsEl.appendChild(tab);
+      });
+
+      if (btnAdd) {
+        btnAdd.disabled = workspaces.length >= MAX_WORKSPACES;
+        btnAdd.title = workspaces.length >= MAX_WORKSPACES
+          ? `Tối đa ${MAX_WORKSPACES} thư mục môn học`
+          : 'Gắn thêm thư mục môn học khác';
+      }
+    }
+
     function showUnlinkedUI() {
-      rootDirHandle = null;
+      workspaces = [];
+      activeWorkspaceId = '';
       activeFolderName = '';
-      state.workspaceFolderName = '';
-      state.workspaceLocked = false;
+      localStorage.removeItem(ACTIVE_WS_STORAGE_KEY);
+      syncWorkspaceStateMeta(false);
       unlinkedView.classList.remove('hidden');
       linkedView.classList.add('hidden');
       reconnectRow.classList.add('hidden');
       foldersWrap.classList.add('hidden');
+      if (subjectTabsEl) subjectTabsEl.innerHTML = '';
       chipsContainer.innerHTML = '';
     }
 
-    function showLinkedLockedUI(name) {
-      state.workspaceFolderName = name || '';
-      state.workspaceLocked = true;
+    function showLinkedLockedUI(ws) {
+      syncWorkspaceStateMeta(true);
       unlinkedView.classList.add('hidden');
       linkedView.classList.remove('hidden');
-      rootNameEl.textContent = name;
-      reconnectNameEl.textContent = name;
+      renderSubjectTabs();
+      if (rootNameEl) rootNameEl.textContent = ws.name;
+      if (reconnectNameEl) reconnectNameEl.textContent = ws.name;
       subfolderCountEl.textContent = 'Chờ xác nhận';
       reconnectRow.classList.remove('hidden');
       foldersWrap.classList.add('hidden');
@@ -1675,7 +1764,8 @@ git push -u origin main`;
       if (isLoadingFolder) return;
       isLoadingFolder = true;
       try {
-        const permitted = await verifyPermission(rootDirHandle || dirHandle, true);
+        const curWs = getActiveWorkspace();
+        const permitted = await verifyPermission((curWs && curWs.handle) || dirHandle, true);
         if (!permitted) {
           showToast('Cần cấp quyền đọc thư mục để nạp bài tự động!', 'error');
           return;
@@ -1685,6 +1775,11 @@ git push -u origin main`;
         if (collected.length === 0) {
           showToast(`Thư mục "${folderLabel}" chưa có tệp bài tập hợp lệ nào!`, 'info');
           return;
+        }
+
+        // Đồng bộ Mã Môn Học theo tab môn đang chọn (vd: IT301A, IT206)
+        if (curWs) {
+          maybeSyncSubjectFromFolder(curWs.name);
         }
 
         // Tự động cập nhật Session theo tên thư mục (vd: ss4 -> Session4)
@@ -1725,14 +1820,15 @@ git push -u origin main`;
       return b.name.localeCompare(a.name, 'vi', { numeric: true, sensitivity: 'base' });
     }
 
-    async function scanWorkspaceDirectory(dirHandle) {
-      state.workspaceFolderName = dirHandle.name || '';
-      state.workspaceLocked = false;
+    async function scanWorkspaceDirectory(ws) {
+      const dirHandle = ws.handle;
+      syncWorkspaceStateMeta(false);
       unlinkedView.classList.add('hidden');
       linkedView.classList.remove('hidden');
       reconnectRow.classList.add('hidden');
       foldersWrap.classList.remove('hidden');
-      rootNameEl.textContent = dirHandle.name;
+      renderSubjectTabs();
+      if (rootNameEl) rootNameEl.textContent = dirHandle.name;
 
       const subdirs = [];
       let rootFileCount = 0;
@@ -1779,17 +1875,81 @@ git push -u origin main`;
       chipsContainer.appendChild(rootBtn);
     }
 
-    async function pickNewWorkspaceFolder() {
+    async function selectWorkspace(wsId, { requestPermission = false, syncSubject = false } = {}) {
+      const target = workspaces.find(w => w.id === wsId) || workspaces[0];
+      if (!target) {
+        showUnlinkedUI();
+        return;
+      }
+      activeWorkspaceId = target.id;
+      activeFolderName = '';
+      localStorage.setItem(ACTIVE_WS_STORAGE_KEY, activeWorkspaceId);
+
+      if (syncSubject) {
+        maybeSyncSubjectFromFolder(target.name);
+      }
+
+      const ok = await verifyPermission(target.handle, requestPermission);
+      if (ok) {
+        await scanWorkspaceDirectory(target);
+      } else {
+        showLinkedLockedUI(target);
+      }
+    }
+
+    async function removeWorkspaceById(wsId) {
+      const target = workspaces.find(w => w.id === wsId);
+      workspaces = workspaces.filter(w => w.id !== wsId);
+      await saveWorkspacesList(workspaces);
+
+      if (workspaces.length === 0) {
+        showUnlinkedUI();
+        showToast(`Đã gỡ thư mục "${target ? target.name : ''}".`, 'info');
+        return;
+      }
+
+      if (activeWorkspaceId === wsId) {
+        await selectWorkspace(workspaces[0].id, { requestPermission: false, syncSubject: true });
+      } else {
+        syncWorkspaceStateMeta(state.workspaceLocked);
+        renderSubjectTabs();
+      }
+      showToast(`Đã gỡ môn "${target ? target.name : ''}".`, 'info');
+    }
+
+    async function addNewWorkspaceFolder() {
+      if (workspaces.length >= MAX_WORKSPACES) {
+        showToast(`Bạn đã gắn tối đa ${MAX_WORKSPACES} thư mục môn học! Hãy gỡ bớt môn cũ nếu cần.`, 'info');
+        return;
+      }
       try {
         const handle = await window.showDirectoryPicker({
           id: 'gitsubmit-homework',
           mode: 'read'
         });
-        rootDirHandle = handle;
-        activeFolderName = '';
-        await saveWorkspaceHandle(handle);
-        await scanWorkspaceDirectory(handle);
-        showToast(`Đã gắn thư mục "${handle.name}" — bấm vào buổi học để nạp bài ngay!`, 'success');
+
+        // Kiểm tra trùng thư mục đã gắn
+        for (const existing of workspaces) {
+          try {
+            if (typeof existing.handle.isSameEntry === 'function' && await existing.handle.isSameEntry(handle)) {
+              await selectWorkspace(existing.id, { requestPermission: true, syncSubject: true });
+              showToast(`Thư mục "${handle.name}" đã được gắn sẵn — đã chuyển sang môn này!`, 'info');
+              return;
+            }
+          } catch (e) {
+            // Fallback compare name
+          }
+        }
+
+        const newWs = {
+          id: 'ws_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: handle.name,
+          handle: handle
+        };
+        workspaces.push(newWs);
+        await saveWorkspacesList(workspaces);
+        await selectWorkspace(newWs.id, { requestPermission: true, syncSubject: true });
+        showToast(`Đã gắn thêm môn "${handle.name}" — tự động chuyển Mã Môn Học!`, 'success');
       } catch (err) {
         if (err && err.name === 'AbortError') return;
         console.error(err);
@@ -1797,16 +1957,17 @@ git push -u origin main`;
       }
     }
 
-    if (btnLink) btnLink.addEventListener('click', pickNewWorkspaceFolder);
-    if (btnChange) btnChange.addEventListener('click', pickNewWorkspaceFolder);
+    if (btnLink) btnLink.addEventListener('click', addNewWorkspaceFolder);
+    if (btnAdd) btnAdd.addEventListener('click', addNewWorkspaceFolder);
 
     if (btnReconnect) {
       btnReconnect.addEventListener('click', async () => {
-        if (!rootDirHandle) return pickNewWorkspaceFolder();
-        const ok = await verifyPermission(rootDirHandle, true);
+        const cur = getActiveWorkspace();
+        if (!cur) return addNewWorkspaceFolder();
+        const ok = await verifyPermission(cur.handle, true);
         if (ok) {
-          await scanWorkspaceDirectory(rootDirHandle);
-          showToast(`Đã kết nối lại thư mục "${rootDirHandle.name}"!`, 'success');
+          await scanWorkspaceDirectory(cur);
+          showToast(`Đã kết nối lại thư mục "${cur.name}"!`, 'success');
         } else {
           showToast('Bạn chưa cấp quyền đọc thư mục cho Chrome.', 'info');
         }
@@ -1815,38 +1976,27 @@ git push -u origin main`;
 
     if (btnRefresh) {
       btnRefresh.addEventListener('click', async () => {
-        if (!rootDirHandle) return;
-        const ok = await verifyPermission(rootDirHandle, true);
+        const cur = getActiveWorkspace();
+        if (!cur) return;
+        const ok = await verifyPermission(cur.handle, true);
         if (!ok) {
-          showLinkedLockedUI(rootDirHandle.name);
+          showLinkedLockedUI(cur);
           return;
         }
-        await scanWorkspaceDirectory(rootDirHandle);
-        showToast(`Đã quét mới thư mục "${rootDirHandle.name}"!`, 'info');
+        await scanWorkspaceDirectory(cur);
+        showToast(`Đã quét mới thư mục "${cur.name}"!`, 'info');
       });
     }
 
-    if (btnUnlink) {
-      btnUnlink.addEventListener('click', async () => {
-        await clearWorkspaceHandle();
-        showUnlinkedUI();
-        showToast('Đã gỡ liên kết thư mục học tập.', 'info');
-      });
-    }
-
-    // Tự động khôi phục thư mục đã gắn từ lần trước
-    loadWorkspaceHandle().then(async (savedHandle) => {
-      if (!savedHandle) {
+    // Tự động khôi phục danh sách môn học đã gắn từ lần trước
+    loadWorkspacesList().then(async (savedList) => {
+      if (!savedList || savedList.length === 0) {
         showUnlinkedUI();
         return;
       }
-      rootDirHandle = savedHandle;
-      const granted = await verifyPermission(savedHandle, false);
-      if (granted) {
-        await scanWorkspaceDirectory(savedHandle);
-      } else {
-        showLinkedLockedUI(savedHandle.name);
-      }
+      workspaces = savedList;
+      const initial = getActiveWorkspace();
+      await selectWorkspace(initial.id, { requestPermission: false, syncSubject: false });
     });
   }
 
