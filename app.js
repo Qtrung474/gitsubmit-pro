@@ -210,6 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const activePill = document.querySelector('.history-filter-pill.active');
     if (activePill && historyFilterGlider) {
       const filterType = activePill.dataset.filter || 'all';
+      historyFilterGlider.classList.toggle('is-today', filterType === 'today');
       historyFilterGlider.classList.toggle('is-sheet', filterType === 'sheet');
       historyFilterGlider.classList.toggle('is-git', filterType === 'git');
       moveGlider(historyFilterGlider, activePill, instant);
@@ -3565,8 +3566,41 @@ Thumbs.db
     }, { passive: false });
   }
 
+  const historyTodayCountEl = document.getElementById('history-today-count');
+
+  function isHistoryItemToday(item) {
+    if (!item) return false;
+    const now = new Date();
+    const todayD = now.getDate();
+    const todayM = now.getMonth() + 1;
+    const todayY = now.getFullYear();
+
+    // 1. Check explicit timestamp if present
+    if (typeof item.timestamp === 'number' && !Number.isNaN(item.timestamp)) {
+      const d = new Date(item.timestamp);
+      return d.getDate() === todayD && (d.getMonth() + 1) === todayM && d.getFullYear() === todayY;
+    }
+
+    // 2. Parse Vietnamese date string (e.g. "20:17:37 10/12/2026" or "10/12/2026, 20:17")
+    const dateStr = String(item.date || '');
+    const m = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) {
+      return Number(m[1]) === todayD && Number(m[2]) === todayM && Number(m[3]) === todayY;
+    }
+
+    // 3. Fallback: parse epoch ms from item.id ("17969..." or "sheet_17969...")
+    const idDigits = String(item.id || '').replace(/^sheet_/, '');
+    if (/^\d{12,14}$/.test(idDigits)) {
+      const d = new Date(Number(idDigits));
+      return d.getDate() === todayD && (d.getMonth() + 1) === todayM && d.getFullYear() === todayY;
+    }
+
+    return false;
+  }
+
   function saveToHistory(entry) {
-    state.history.unshift(entry);
+    const stamped = { timestamp: Date.now(), ...entry };
+    state.history.unshift(stamped);
     if (state.history.length > 50) state.history.pop();
     localStorage.setItem('gitsubmit_history', JSON.stringify(state.history));
     renderHistory();
@@ -3586,6 +3620,12 @@ Thumbs.db
       historyCountPill.classList.toggle('hidden', count === 0);
     }
 
+    const todayTotalCount = (state.history || []).filter(isHistoryItemToday).length;
+    if (historyTodayCountEl) {
+      historyTodayCountEl.textContent = String(todayTotalCount);
+      historyTodayCountEl.classList.toggle('hidden', todayTotalCount === 0);
+    }
+
     if (historyFilterBar) {
       historyFilterBar.classList.toggle('hidden', count === 0);
       if (count > 0 && !skipGliderSync) {
@@ -3602,6 +3642,7 @@ Thumbs.db
 
     const filtered = state.history.filter(item => {
       const isSheet = Boolean(item.sheetUrl);
+      if (currentHistoryFilter === 'today') return isHistoryItemToday(item);
       if (currentHistoryFilter === 'sheet') return isSheet;
       if (currentHistoryFilter === 'git') return !isSheet;
       return true;
@@ -3614,9 +3655,13 @@ Thumbs.db
     if (filtered.length === 0) {
       const emptyFilter = document.createElement('div');
       emptyFilter.className = 'history-empty-filter';
-      emptyFilter.textContent = currentHistoryFilter === 'sheet'
-        ? 'Chưa có Google Sheet nào trong lịch sử.'
-        : 'Chưa có Repository GitHub nào trong lịch sử.';
+      if (currentHistoryFilter === 'today') {
+        emptyFilter.textContent = 'Hôm nay bạn chưa nộp bài nào.';
+      } else if (currentHistoryFilter === 'sheet') {
+        emptyFilter.textContent = 'Chưa có Google Sheet nào trong lịch sử.';
+      } else {
+        emptyFilter.textContent = 'Chưa có Repository GitHub nào trong lịch sử.';
+      }
       historyList.appendChild(emptyFilter);
       updateHistoryScrollFades();
       return;
@@ -3629,17 +3674,36 @@ Thumbs.db
     const checkIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
     const externalIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>';
 
-    filtered.forEach((item, idx) => {
+    let animIdx = 0;
+
+    function appendSectionDivider(label, itemCount, isTodaySection) {
+      const divider = document.createElement('div');
+      divider.className = `history-section-divider${isTodaySection ? ' is-today' : ''}`;
+      divider.innerHTML = `
+        <span class="history-section-label">${label}</span>
+        <span class="history-section-line" aria-hidden="true"></span>
+        <span class="history-section-count">${itemCount}</span>
+      `;
+      historyList.appendChild(divider);
+    }
+
+    function appendHistoryCard(item, isToday) {
       const card = document.createElement('div');
       const isSheetItem = Boolean(item.sheetUrl);
       card.className = `history-item ${isSheetItem ? 'history-item-sheet' : 'history-item-git'}`;
-      if (idx < 7) {
-        card.style.animationDelay = `${idx * 24}ms`;
+      if (animIdx < 7) {
+        card.style.animationDelay = `${animIdx * 24}ms`;
       }
+      animIdx++;
+
       const openHref = isSheetItem ? item.sheetUrl : item.repoUrl.replace('.git', '');
       const rawTitle = (item.repoName || item.assignment || '').replace(/^📊\s*/, '');
       const cleanTitle = isSheetItem ? rawTitle.replace(/^Google Sheet:\s*/i, '') : rawTitle;
       const compactDate = String(item.date || '').replace(/(\d{1,2}:\d{2}):\d{2}/, '$1');
+      const timeOnlyMatch = compactDate.match(/(\d{1,2}:\d{2})/);
+      const displayTime = isToday && timeOnlyMatch
+        ? `Hôm nay • ${timeOnlyMatch[1]}`
+        : compactDate;
       const copyBtnClass = isSheetItem ? 'btn-xs btn-history-copy history-sheet-btn' : 'btn-xs btn-history-copy';
       const openBtnClass = isSheetItem ? 'btn-history-open is-sheet' : 'btn-history-open is-git';
       const typeTagHtml = isSheetItem
@@ -3657,7 +3721,7 @@ Thumbs.db
               ${typeTagHtml}
             </div>
             <div class="history-item-meta">
-              <span class="history-meta-time">${clockIconSvg} ${compactDate}</span>
+              <span class="history-meta-time">${clockIconSvg} ${displayTime}</span>
             </div>
           </div>
         </div>
@@ -3685,9 +3749,29 @@ Thumbs.db
       });
 
       historyList.appendChild(card);
-    });
+    }
 
-    requestAnimationFrame(updateHistoryScrollFades);
+    if (currentHistoryFilter === 'today') {
+      appendSectionDivider('✨ Hôm nay đã nộp', filtered.length, true);
+      filtered.forEach(item => appendHistoryCard(item, true));
+    } else {
+      const todayItems = filtered.filter(isHistoryItemToday);
+      const olderItems = filtered.filter(item => !isHistoryItemToday(item));
+
+      if (todayItems.length > 0) {
+        appendSectionDivider('✨ Hôm nay', todayItems.length, true);
+        todayItems.forEach(item => appendHistoryCard(item, true));
+      }
+      if (olderItems.length > 0) {
+        appendSectionDivider('Lịch sử trước đó', olderItems.length, false);
+        olderItems.forEach(item => appendHistoryCard(item, false));
+      }
+    }
+
+    requestAnimationFrame(() => {
+      updateHistoryScrollFades();
+      if (!skipGliderSync) syncHistoryFilterGlider(true);
+    });
   }
 
   btnClearHistory.addEventListener('click', () => {
